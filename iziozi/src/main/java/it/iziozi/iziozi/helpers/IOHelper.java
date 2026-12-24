@@ -21,18 +21,17 @@
 
 package it.iziozi.iziozi.helpers;
 
-import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
+import android.content.Intent;
 import android.graphics.Point;
-import android.os.Build;
-import android.os.Environment;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.content.ContextCompat;
-import android.util.Log;
+import android.net.Uri;
 import android.view.Display;
+
+import androidx.core.content.FileProvider;
+
+import org.apache.commons.io.FileUtils;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -40,15 +39,11 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import it.iziozi.iziozi.core.IOApplication;
-import it.iziozi.iziozi.core.IOInfoObject;
 
 /**
  * Created by martinolessio on 14/03/15.
@@ -60,89 +55,61 @@ public class IOHelper {
         HORIZONTAL
     }
 
-    private static String TAG = "IOHelper";
-
-    public static final int IO_PERMISSIONS_READ_STORAGE_FOR_LOADING = 1;
-    public static final int IO_PERMISSIONS_WRITE_STORAGE_FOR_SAVINGAS = 2;
-    public static final int IO_PERMISSIONS_WRITE_STORAGE_FOR_SAVING = 3;
-
-    public static final int IO_PERMISSIONS_GENERIC_REQUEST = 99;
-
-    public static final String[] IO_REQUIRED_PERMISSIONS = {
-            Manifest.permission.READ_EXTERNAL_STORAGE,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.ACCESS_NETWORK_STATE,
-            Manifest.permission.INTERNET,
-            Manifest.permission.BLUETOOTH,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.GET_ACCOUNTS
-    };
-
     public static String CONFIG_BASE_DIR = "";
-
-    public static Boolean canGoImmersive() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT)
-            return true;
-        return false;
-    }
 
     public static int mod(int x, int y) {
         int result = x % y;
         return result < 0 ? result + y : result;
     }
 
-    //Unused yet
-    public static ArrayList<IOInfoObject> getInstalledApps(boolean getSysPackages, Context context) {
-        ArrayList<IOInfoObject> res = new ArrayList<IOInfoObject>();
-        List<PackageInfo> packs = context.getPackageManager().getInstalledPackages(0);
-        for (int i = 0; i < packs.size(); i++) {
-            PackageInfo p = packs.get(i);
-            if ((!getSysPackages) && (p.versionName == null)) {
-                continue;
-            }
-            IOInfoObject newInfo = new IOInfoObject();
-            newInfo.appname = p.applicationInfo.loadLabel(context.getPackageManager()).toString();
-            newInfo.pname = p.packageName;
-            newInfo.versionName = p.versionName;
-            newInfo.versionCode = p.versionCode;
-            newInfo.icon = p.applicationInfo.loadIcon(context.getPackageManager());
-            res.add(newInfo);
-        }
-        return res;
+    /**
+     * Root of everything the user creates. It belongs to the app, so no permission is needed and
+     * it works with the storage rules of every Android version. The internal memory is always
+     * present, while the external one can be a card that is missing or replaced.
+     */
+    public static File getStorageRoot() {
+        return IOApplication.CONTEXT.getFilesDir();
     }
 
-
-    public static boolean checkForRequiredPermissions(Activity targetActivity) {
-
-        List<String> neededPermissions = new ArrayList<>();
-
-        for (String permission : IO_REQUIRED_PERMISSIONS) {
-            if (ContextCompat.checkSelfPermission(targetActivity, permission) != PackageManager.PERMISSION_GRANTED)
-                neededPermissions.add(permission);
-        }
-
-        Log.d(TAG, Arrays.toString(neededPermissions.toArray()));
-
-        if (!neededPermissions.isEmpty()) {
-            String[] params = neededPermissions.toArray(new String[neededPermissions.size()]);
-
-            ActivityCompat.requestPermissions(targetActivity, params, IO_PERMISSIONS_GENERIC_REQUEST);
-
-            // No permissions, wait if needed...
-            return false;
-        } else {
-            // All ok guys!
-            return true;
-        }
-
+    public static boolean isStorageAvailable() {
+        File root = getStorageRoot();
+        return root.isDirectory() || root.mkdirs();
     }
 
-    public static boolean hasAllPermissions(Activity targetActivity) {
-        for (String permission : IO_REQUIRED_PERMISSIONS) {
-            if (ContextCompat.checkSelfPermission(targetActivity, permission) != PackageManager.PERMISSION_GRANTED)
-                return false;
+    /**
+     * Name typed by the user, without the characters that can't be used in a file name.
+     */
+    public static String toBoardName(String typedName) {
+        return typedName.trim().replaceAll("(?i)\\.(xml|json)$", "").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_")
+                .replaceAll("^\\.+", "").trim();
+    }
+
+    /**
+     * Uri that lets another app (camera, mail, messages...) use one of our files.
+     */
+    public static Uri getShareableUri(Context context, File file) {
+        return FileProvider.getUriForFile(context, context.getPackageName() + ".files", file);
+    }
+
+    public static void shareFile(Context context, File file, String mimeType, String title) {
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType(mimeType);
+        Uri uri = getShareableUri(context, file);
+        intent.putExtra(Intent.EXTRA_STREAM, uri);
+        intent.setClipData(ClipData.newRawUri(null, uri));
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        context.startActivity(Intent.createChooser(intent, title));
+    }
+
+    /**
+     * Copies the images, sounds and videos of a board next to its copy.
+     */
+    public static void copyBoardMedia(File sourceDir, File targetDir) throws IOException {
+        for (String name : new String[]{"images", "audio", "video"}) {
+            File source = new File(sourceDir, name);
+            if (source.isDirectory())
+                FileUtils.copyDirectory(source, new File(targetDir, name));
         }
-        return true;
     }
 
     public static Orientation getOrientation(Activity activity) {
@@ -164,11 +131,11 @@ public class IOHelper {
         final int BUFFER = 2048;
 
         File sourceFile = new File(IOHelper.CONFIG_BASE_DIR);
-        new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "exports").mkdirs();
+        new File(IOHelper.getStorageRoot() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "exports").mkdirs();
 
         try {
             BufferedInputStream origin = null;
-            FileOutputStream dest = new FileOutputStream(new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "exports", sourceFile.getName() + ".iziozi"));
+            FileOutputStream dest = new FileOutputStream(new File(IOHelper.getStorageRoot() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "exports", sourceFile.getName() + ".iziozi"));
             ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(
                     dest));
             if (sourceFile.isDirectory()) {
@@ -242,43 +209,37 @@ public class IOHelper {
     }
 
 
-    public static void unzip(File zipFile, File destinationFolder) {
-        try {
-            FileInputStream fin = new FileInputStream(zipFile);
-            ZipInputStream zin = new ZipInputStream(fin);
-            ZipEntry ze = null;
-            while ((ze = zin.getNextEntry()) != null) {
-                Log.v("Decompress", "Unzipping " + ze.getName());
+    public static void unzip(File zipFile, File destinationFolder) throws IOException {
+        String destinationPath = destinationFolder.getCanonicalPath() + File.separator;
 
+        ZipInputStream zin = new ZipInputStream(new BufferedInputStream(new FileInputStream(zipFile)));
+        try {
+            ZipEntry ze;
+            while ((ze = zin.getNextEntry()) != null) {
                 File f = new File(destinationFolder, ze.getName());
 
-                if (!f.isDirectory())
-                {
-                    if (f.getParentFile() != null || ze.isDirectory()) {
-                        f.getParentFile().mkdirs();
+                // The file can come from anyone: never write outside the destination folder
+                if (!(f.getCanonicalPath() + File.separator).startsWith(destinationPath))
+                    throw new IOException("Invalid entry " + ze.getName());
+
+                if (ze.isDirectory()) {
+                    f.mkdirs();
+                } else {
+                    f.getParentFile().mkdirs();
+                    FileOutputStream fout = new FileOutputStream(f);
+                    try {
+                        byte[] buffer = new byte[8192];
+                        int length;
+                        while ((length = zin.read(buffer)) != -1)
+                            fout.write(buffer, 0, length);
+                    } finally {
+                        fout.close();
                     }
-                    f.createNewFile();
                 }
-
-                if (!ze.isDirectory()) {
-                    FileOutputStream fout = new FileOutputStream(new File(destinationFolder, ze.getName()));
-                    for (int c = zin.read(); c != -1; c = zin.read()) {
-                        fout.write(c);
-                    }
-
-                    zin.closeEntry();
-                    fout.close();
-                }
-
-
+                zin.closeEntry();
             }
-
+        } finally {
             zin.close();
-
-        } catch (Exception e) {
-            Log.e("Decompress", "unzip", e);
         }
-
     }
 }
-

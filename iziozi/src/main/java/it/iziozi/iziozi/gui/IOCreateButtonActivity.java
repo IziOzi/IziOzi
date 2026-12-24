@@ -21,32 +21,35 @@
 
 package it.iziozi.iziozi.gui;
 
+import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.webkit.MimeTypeMap;
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import org.apache.commons.io.FileUtils;
+import it.iziozi.iziozi.helpers.IOImages;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.SearchManager;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.database.Cursor;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
 import android.media.ThumbnailUtils;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import android.support.v4.view.MenuItemCompat;
-import android.support.v7.app.AppCompatActivity;
-import android.support.v7.widget.SearchView;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SearchView;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -65,14 +68,10 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.joanzapata.android.iconify.Iconify;
+import it.iziozi.iziozi.gui.components.IOIcons;
 
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Date;
@@ -95,6 +94,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
     private final static int IMAGE_CAMERA_PICK_INTENT = 101;
     private final static int IMAGE_GALLERY_PICK_INTENT = 100;
+    private final static int RECORD_AUDIO_PERMISSION = 102;
 
     private SearchView mSearchView;
     private ImageButton mImageButton;
@@ -124,7 +124,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
     private ViewGroup mOverlayView;
     private FrameLayout mFragmentContainer;
 
-    private File mFileDir, mDestinationFile, mFile;
+    private File mFileDir, mDestinationFile;
     private String cameraFile = null;
 
     private int mButtonIndex;
@@ -151,8 +151,17 @@ public class IOCreateButtonActivity extends AppCompatActivity {
             mImageText = extras.getString(IOBoardActivity.BUTTON_TEXT);
             mImageUrl = extras.getString(IOBoardActivity.BUTTON_URL);
             mAudioFile = extras.getString(IOBoardActivity.BUTTON_AUDIO_FILE);
+            mVideoFile = extras.getString(IOBoardActivity.BUTTON_VIDEO_FILE);
             mIntentName = extras.getString(IOBoardActivity.BUTTON_INTENT_NAME);
             mIntentPackageName = extras.getString(IOBoardActivity.BUTTON_INTENT_PACKAGENAME);
+        }
+
+        if (savedInstanceState != null) {
+            cameraFile = savedInstanceState.getString("cameraFile");
+            mImageFile = savedInstanceState.getString(IOBoardActivity.BUTTON_IMAGE_FILE);
+            mAudioFile = savedInstanceState.getString(IOBoardActivity.BUTTON_AUDIO_FILE);
+            mVideoFile = savedInstanceState.getString(IOBoardActivity.BUTTON_VIDEO_FILE);
+            mImageUrl = savedInstanceState.getString(IOBoardActivity.BUTTON_URL);
         }
 
         mButtonIndex = getIntent().getExtras().getInt(IOBoardActivity.BUTTON_INDEX);
@@ -177,7 +186,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
             mTextText.setText(mImageText);
 
         if (mImageFile != null && mImageFile.length() > 0) {
-            mImageButton.setImageBitmap(BitmapFactory.decodeFile(mImageFile));
+            mImageButton.setImageBitmap(IOImages.load(new File(mImageFile)));
             mTapHereTextView.setVisibility(View.INVISIBLE);
 
             mTapHereTextView.setVisibility(View.INVISIBLE);
@@ -203,11 +212,11 @@ public class IOCreateButtonActivity extends AppCompatActivity {
         imageIcon.setText(null);
         saveIcon.setText(null);
 
-        Iconify.setIcon(mPlayIcon, Iconify.IconValue.fa_play);
-        Iconify.setIcon(mRecordIcon, Iconify.IconValue.fa_circle);
-        Iconify.setIcon(mDeleteIcon, Iconify.IconValue.fa_trash_o);
-        Iconify.setIcon(imageIcon, Iconify.IconValue.fa_picture_o);
-        Iconify.setIcon(saveIcon, Iconify.IconValue.fa_save);
+        IOIcons.setIcon(mPlayIcon, IOIcons.PLAY);
+        IOIcons.setIcon(mRecordIcon, IOIcons.CIRCLE);
+        IOIcons.setIcon(mDeleteIcon, IOIcons.TRASH_O);
+        IOIcons.setIcon(imageIcon, IOIcons.PICTURE_O);
+        IOIcons.setIcon(saveIcon, IOIcons.SAVE);
 
         mPlayIcon.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -246,18 +255,16 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
         updateAudioTextLabel();
 
-        ConnectivityManager cm = (ConnectivityManager) getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-        if (activeNetwork == null) {
-            new AlertDialog.Builder(this)
-                    .setCancelable(true)
-                    .setTitle(getString(R.string.warning))
-                    .setMessage(getString(R.string.data_connection_needed))
-                    .setNegativeButton(getString(R.string.continue_string), null)
-                    .create()
-                    .show();
-        }
+    }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("cameraFile", cameraFile);
+        outState.putString(IOBoardActivity.BUTTON_IMAGE_FILE, mImageFile);
+        outState.putString(IOBoardActivity.BUTTON_AUDIO_FILE, mAudioFile);
+        outState.putString(IOBoardActivity.BUTTON_VIDEO_FILE, mVideoFile);
+        outState.putString(IOBoardActivity.BUTTON_URL, mImageUrl);
     }
 
     @Override
@@ -273,7 +280,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
         if (pictoFile != null) {
             mImageFile = pictoFile;
 
-            mImageButton.setImageBitmap(BitmapFactory.decodeFile(pictoFile));
+            mImageButton.setImageBitmap(IOImages.load(new File(pictoFile)));
             mTapHereTextView.setVisibility(View.INVISIBLE);
         }
 
@@ -318,7 +325,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
         // Get the SearchView and set the searchable configuration
         SearchManager searchManager = (SearchManager) getSystemService(Context.SEARCH_SERVICE);
-        SearchView searchView = (SearchView) MenuItemCompat.getActionView(menu.findItem(R.id.search));
+        SearchView searchView = (SearchView) menu.findItem(R.id.search).getActionView();
 
         if (null != searchView) {
             searchView.setSearchableInfo(searchManager.getSearchableInfo(getComponentName()));
@@ -360,7 +367,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
     }
 
     private void manageMedias() {
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
 
             if (null != mOverlayView && mOverlayView.getVisibility() == View.INVISIBLE) {
 
@@ -609,7 +616,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
     private void pickFromCamera() {
 
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
 
             mFileDir = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "images");
             if (!mFileDir.isDirectory())
@@ -621,23 +628,34 @@ public class IOCreateButtonActivity extends AppCompatActivity {
                 if (!mDestinationFile.createNewFile())
                     Log.e("check", "unable to create empty file");
 
-                mFile = new File(mDestinationFile.getAbsolutePath());
                 Intent i = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
-                i.putExtra(MediaStore.EXTRA_OUTPUT, Uri.fromFile(mDestinationFile));
+                Uri photoUri = IOHelper.getShareableUri(this, mDestinationFile);
+                i.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
+                // Before Android 5.1 the permission is granted only through the clip data
+                i.setClipData(ClipData.newRawUri(null, photoUri));
+                i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivityForResult(i, IMAGE_CAMERA_PICK_INTENT);
 
-            } catch (IOException ex) {
-                ex.printStackTrace();
+            } catch (IOException | ActivityNotFoundException ex) {
+                Log.e(TAG, "Unable to take a picture", ex);
+                mDestinationFile.delete();
+                Toast.makeText(this, getString(R.string.feature_unavailable), Toast.LENGTH_LONG).show();
             }
         }
     }
 
     private void pickFromGallery() {
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
 
             Intent pickIntent = new Intent(Intent.ACTION_GET_CONTENT);
-            pickIntent.setType("image/*,video/*");
-            startActivityForResult(pickIntent, IMAGE_GALLERY_PICK_INTENT);
+            pickIntent.addCategory(Intent.CATEGORY_OPENABLE);
+            pickIntent.setType("*/*");
+            pickIntent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
+            try {
+                startActivityForResult(pickIntent, IMAGE_GALLERY_PICK_INTENT);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(this, getString(R.string.feature_unavailable), Toast.LENGTH_LONG).show();
+            }
         }
     }
 
@@ -648,173 +666,14 @@ public class IOCreateButtonActivity extends AppCompatActivity {
         if (resultCode == Activity.RESULT_OK) {
             switch (requestCode) {
                 case IMAGE_GALLERY_PICK_INTENT: {
-
-                    boolean isVideo;
-
-                    ContentResolver contentResolver = getContentResolver();
-
-                    String type = contentResolver.getType(data.getData());
-
-                    isVideo = type.contains("video");
-
-                    Log.d(TAG, "data type is: " + type);
-
-                    if (isVideo) {
-
-                        Uri selectedVideo = data.getData();
-
-                        String sourceFilename = getRealPathFromURI(this, selectedVideo);
-
-                        mFileDir = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "video");
-                        if (!mFileDir.isDirectory())
-                            mFileDir.mkdirs();
-
-
-                        String extension = sourceFilename.substring(sourceFilename.lastIndexOf("."));
-
-                        mDestinationFile = new File(mFileDir, new Date().getTime() + extension);
-
-
-                        BufferedInputStream bis = null;
-                        BufferedOutputStream bos = null;
-
-                        try {
-                            bis = new BufferedInputStream(new FileInputStream(sourceFilename));
-                            bos = new BufferedOutputStream(new FileOutputStream(mDestinationFile, false));
-                            byte[] buf = new byte[1024];
-                            bis.read(buf);
-                            do {
-                                bos.write(buf);
-                            } while (bis.read(buf) != -1);
-                        } catch (IOException e) {
-
-                        } finally {
-                            try {
-                                if (bis != null) bis.close();
-                                if (bos != null) bos.close();
-                            } catch (IOException e) {
-
-                            }
-                        }
-
-                        mVideoFile = mDestinationFile.toString();
-
-
-                        Bitmap videoThumbnail = ThumbnailUtils.createVideoThumbnail(mDestinationFile.toString(), MediaStore.Images.Thumbnails.MINI_KIND);
-
-                        mFileDir = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "images");
-                        if (!mFileDir.isDirectory())
-                            mFileDir.mkdirs();
-
-                        mDestinationFile = new File(mFileDir, new Date().getTime() + ".jpg");
-
-                        FileOutputStream out = null;
-                        try {
-                            out = new FileOutputStream(mDestinationFile);
-
-                            videoThumbnail.compress(Bitmap.CompressFormat.PNG, 90, out);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        } finally {
-                            try {
-                                if (out != null) {
-                                    out.close();
-                                }
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                            }
-                        }
-
-
-                        mImageButton.setImageBitmap(videoThumbnail);
-                        mImageFile = mDestinationFile.toString();
-                        mTapHereTextView.setVisibility(View.INVISIBLE);
-
-
-                    } else {
-                        //is image
-
-                        Uri selectedImage = data.getData();
-                        InputStream imageStream;
-                        try {
-                            imageStream = getContentResolver().openInputStream(selectedImage);
-                            Bitmap bitmap = BitmapFactory.decodeStream(imageStream);
-                            if(null != bitmap) {
-                                Log.d("image_debug", "onActivityResult:" + bitmap.getWidth() + " " + bitmap.getHeight());
-                                if (bitmap.getHeight() >= 2048 || bitmap.getWidth() >= 2048) {
-                                    bitmap = scaleToFill(bitmap, 1024, 1024);
-                                }
-
-                                mFileDir = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "images");
-                                if (!mFileDir.isDirectory())
-                                    mFileDir.mkdirs();
-
-                                mDestinationFile = new File(mFileDir, new Date().getTime() + ".jpg");
-
-                                FileOutputStream out = null;
-                                try {
-                                    out = new FileOutputStream(mDestinationFile);
-
-                                    bitmap.compress(Bitmap.CompressFormat.PNG, 90, out);
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                } finally {
-                                    try {
-                                        if (out != null) {
-                                            out.close();
-                                        }
-                                    } catch (IOException e) {
-                                        e.printStackTrace();
-                                    }
-                                }
-
-
-                                mImageButton.setImageBitmap(bitmap);
-                                mImageFile = mDestinationFile.toString();
-                            }
-                            mTapHereTextView.setVisibility(View.INVISIBLE);
-
-                        } catch (FileNotFoundException e) {
-                            e.printStackTrace();
-                        }
-                    }
-
+                    if (data != null && data.getData() != null)
+                        importFromGallery(data.getData());
                     break;
                 }
 
                 case IMAGE_CAMERA_PICK_INTENT: {
-                    if (mFile == null) {
-                        if (cameraFile != null)
-                            mFile = new File(cameraFile);
-                        else
-                            Log.e("check", "camera file object null");
-                    } else
-                        Log.e("check", mFile.getAbsolutePath());
-                    Bitmap bitmap = BitmapFactory.decodeFile(mFile.getAbsolutePath());
-                    if(null != bitmap) {
-                        if (bitmap.getHeight() >= 2048 || bitmap.getWidth() >= 2048) {
-                            bitmap = scaleToFill(bitmap, 1024, 1024);
-                        }
-
-                        FileOutputStream out = null;
-                        try {
-                            out = new FileOutputStream(cameraFile);
-                            bitmap.compress(Bitmap.CompressFormat.PNG, 90, out);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        } finally {
-                            try {
-                                if (out != null) {
-                                    out.close();
-                                }
-                            } catch (IOException e) {
-                                e.printStackTrace();
-                            }
-                        }
-
-                        mImageButton.setImageBitmap(bitmap);
-                        mImageFile = mFile.toString();
-                    }
+                    if (cameraFile != null)
+                        useImage(IOImages.load(new File(cameraFile)), new File(cameraFile));
                     break;
                 }
 
@@ -826,34 +685,75 @@ public class IOCreateButtonActivity extends AppCompatActivity {
         }
     }
 
-    public String getRealPathFromURI(Context context, Uri contentUri) {
-        Cursor cursor = null;
+    private void importFromGallery(Uri selected) {
+        String type = getContentResolver().getType(selected);
+        long timestamp = new Date().getTime();
+        File imageFile = new File(IOHelper.CONFIG_BASE_DIR, "images" + File.separator + timestamp + ".jpg");
+
         try {
-            String[] proj = {MediaStore.Images.Media.DATA};
-            cursor = context.getContentResolver().query(contentUri, proj, null, null, null);
-            int column_index = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
-            cursor.moveToFirst();
-            return cursor.getString(column_index);
-        } finally {
-            if (cursor != null) {
-                cursor.close();
+            if (type != null && type.startsWith("video/")) {
+                String extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+                File videoFile = new File(IOHelper.CONFIG_BASE_DIR, "video" + File.separator + timestamp
+                        + "." + (extension != null ? extension : "mp4"));
+                copyToFile(selected, videoFile);
+
+                mVideoFile = videoFile.toString();
+                useImage(ThumbnailUtils.createVideoThumbnail(mVideoFile, MediaStore.Images.Thumbnails.MINI_KIND), imageFile);
+            } else {
+                copyToFile(selected, imageFile);
+                useImage(IOImages.load(imageFile), imageFile);
             }
+        } catch (IOException | SecurityException e) {
+            Log.e(TAG, "Unable to import " + selected, e);
+            Toast.makeText(this, getString(R.string.image_save_error), Toast.LENGTH_LONG).show();
         }
     }
 
-    public Bitmap scaleToFill(Bitmap b, int width, int height) {
-        float factorH = height / (float) b.getWidth();
-        float factorW = width / (float) b.getWidth();
-        float factorToUse = (factorH > factorW) ? factorW : factorH;
-        return Bitmap.createScaledBitmap(b, (int) (b.getWidth() * factorToUse), (int) (b.getHeight() * factorToUse), false);
+    private void copyToFile(Uri source, File target) throws IOException {
+        InputStream in = getContentResolver().openInputStream(source);
+        if (in == null)
+            throw new FileNotFoundException(source.toString());
+        FileUtils.copyInputStreamToFile(in, target);
+    }
+
+    private void useImage(Bitmap bitmap, File target) {
+        try {
+            if (bitmap == null)
+                throw new IOException("Not an image");
+            IOImages.save(bitmap, target);
+            mImageButton.setImageBitmap(bitmap);
+            mTapHereTextView.setVisibility(View.INVISIBLE);
+            mImageFile = target.toString();
+        } catch (IOException e) {
+            Log.e(TAG, "Unable to save " + target, e);
+            target.delete();
+            Toast.makeText(this, getString(R.string.image_save_error), Toast.LENGTH_LONG).show();
+        }
     }
 
 
     public void recordAudio(View v) {
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, RECORD_AUDIO_PERMISSION);
+            return;
+        }
+
+        if (IOHelper.isStorageAvailable()) {
 
             hideKeyboard();
             onRecord(true);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == RECORD_AUDIO_PERMISSION && grantResults.length > 0) {
+            if (grantResults[0] == PackageManager.PERMISSION_GRANTED)
+                recordAudio(null);
+            else
+                Toast.makeText(this, getString(R.string.audio_record_error), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -867,7 +767,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
     public void playAudio(View v) {
 
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
 
             if (mAudioFile == null || (mPlayer != null && mPlayer.isPlaying())) {
 
@@ -905,7 +805,7 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
             TextView iconTextView = (TextView) mRecordingOverlay.findViewById(R.id.recordingTextView);
             iconTextView.setText(null);
-            Iconify.setIcon(iconTextView, Iconify.IconValue.fa_microphone);
+            IOIcons.setIcon(iconTextView, IOIcons.MICROPHONE);
 
             mMainView.addView(mRecordingOverlay);
             AlphaAnimation a = new AlphaAnimation(0.f, 1.f);
@@ -1003,8 +903,8 @@ public class IOCreateButtonActivity extends AppCompatActivity {
         mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
 
         mRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-        mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
-        mRecorder.setAudioEncodingBitRate(16);
+        mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+        mRecorder.setAudioEncodingBitRate(96000);
         mRecorder.setAudioSamplingRate(44100);
 
 
@@ -1014,21 +914,36 @@ public class IOCreateButtonActivity extends AppCompatActivity {
 
         try {
             mRecorder.prepare();
-        } catch (IOException e) {
-            Log.e(LOG_TAG, "prepare() failed");
+            mRecorder.start();
+        } catch (IOException | RuntimeException e) {
+            Log.e(LOG_TAG, "Unable to record", e);
+            mRecorder.release();
+            mRecorder = null;
+            discardRecording();
+            Toast.makeText(this, getString(R.string.audio_record_error), Toast.LENGTH_LONG).show();
         }
-
-        mRecorder.start();
 
     }
 
     private void stopRecording() {
         if (mRecorder != null) {
-            mRecorder.stop();
+            try {
+                mRecorder.stop();
+            } catch (RuntimeException e) {
+                // Thrown when the recording is too short to hold any sound
+                Log.w(LOG_TAG, "Nothing was recorded", e);
+                discardRecording();
+            }
             mRecorder.release();
             mRecorder = null;
         }
         updateAudioTextLabel();
+    }
+
+    private void discardRecording() {
+        if (mAudioFile != null)
+            new File(mAudioFile).delete();
+        mAudioFile = null;
     }
 
 

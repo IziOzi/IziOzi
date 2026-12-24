@@ -21,20 +21,12 @@
 
 package it.iziozi.iziozi.core;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.util.Log;
+import android.os.Bundle;
 
-import com.crashlytics.android.Crashlytics;
-import com.nostra13.universalimageloader.cache.memory.impl.LruMemoryCache;
-import com.nostra13.universalimageloader.core.DisplayImageOptions;
-import com.nostra13.universalimageloader.core.ImageLoader;
-import com.nostra13.universalimageloader.core.ImageLoaderConfiguration;
-import com.nostra13.universalimageloader.core.assist.ImageScaleType;
-
-import io.fabric.sdk.android.Fabric;
-import it.iziozi.iziozi.R;
+import it.iziozi.iziozi.gui.components.IOSystemBars;
 
 /**
  * Created by martinolessio on 07/04/14.
@@ -42,42 +34,45 @@ import it.iziozi.iziozi.R;
 public class IOApplication extends Application {
 
     public static Context CONTEXT;
-    public static String applicationLocale;
     public static final String APPLICATION_NAME = "iziozi";
-    public static final String APPLICATION_LOCALE = "APPLICATION_LOCALE";
-    public static final String APPLICATION_LANGUAGE_ID = "APPLICATION_LANGUAGE_ID";
-    public static final String APPLICATION_FOLDER = "IziOzi";
-
 
     @Override
     public void onCreate() {
         super.onCreate();
-        Fabric.with(this, new Crashlytics());
 
         IOApplication.CONTEXT = getApplicationContext();
 
-        IOApiClient.setupClient();
+        IOLegacyTls.install(this);
 
+        registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
+            @Override
+            public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                IOSystemBars.keepContentVisible(activity);
+            }
 
-        // Create global configuration and initialize ImageLoader with this configuration
-        ImageLoaderConfiguration config = new ImageLoaderConfiguration.Builder(getApplicationContext())
-                .memoryCache(new LruMemoryCache(2 * 1024 * 1024))
-                .memoryCacheSize(2 * 1024 * 1024)
-                .diskCacheFileCount(100)
-                .defaultDisplayImageOptions(new DisplayImageOptions.Builder()
-                                .showImageOnLoading(getResources().getDrawable(R.drawable.logo_org))
-                                .cacheOnDisk(true)
-                                .cacheInMemory(true)
-                                .imageScaleType(ImageScaleType.IN_SAMPLE_POWER_OF_2) // default
-                                .bitmapConfig(Bitmap.Config.ALPHA_8) // default
-                                .build()
-                )
-                .writeDebugLogs()
-                .build();
+            @Override
+            public void onActivityStarted(Activity activity) {
+            }
 
-        ImageLoader.getInstance().init(config);
+            @Override
+            public void onActivityResumed(Activity activity) {
+            }
 
-        Log.w("STORAGE_DIR", getExternalFilesDir(null).getAbsolutePath());
+            @Override
+            public void onActivityPaused(Activity activity) {
+            }
 
+            @Override
+            public void onActivityStopped(Activity activity) {
+            }
+
+            @Override
+            public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
+            }
+
+            @Override
+            public void onActivityDestroyed(Activity activity) {
+            }
+        });
     }
 }

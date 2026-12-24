@@ -18,66 +18,67 @@
  * You should have received a copy of the GNU General Public License along with IziOzi.
  * If not, see http://www.gnu.org/licenses/.
  */
-apply plugin: 'com.android.application'
-apply plugin: 'io.fabric'
-
-repositories {
-    maven { url 'https://maven.fabric.io/public' }
-}
-
-buildscript {
-    repositories {
-        maven { url 'https://maven.fabric.io/public' }
-    }
-
-    dependencies {
-        classpath 'io.fabric.tools:gradle:1.+'
-    }
+plugins {
+    id 'com.android.application'
 }
 
 android {
-    signingConfigs {
-        IziOzi {
-        }
+    namespace 'it.iziozi.iziozi'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'org.iziozi.app'
+        // Android 5.0. AppCompat 1.7.x is the last line that supports it: 1.8 needs API 23.
+        minSdk 21
+        targetSdk 36
+        versionCode 400001
+        versionName '4.0.0-alpha1'
     }
 
-    compileSdkVersion 23
-    buildToolsVersion '23.0.2'
-    defaultConfig {
-        minSdkVersion 16
-        targetSdkVersion 23
-        versionCode 20170214
-        versionName '3.0'
-        signingConfig signingConfigs.IziOzi
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
+
     buildTypes {
         release {
-            lintOptions {
-                disable 'MissingTranslation'
-            }
+            // Gson and Simple XML read the board classes by reflection
+            minifyEnabled false
         }
     }
-    productFlavors {
+
+    bundle {
+        // The language can be changed inside the app, so every translation must be installed
+        language {
+            enableSplit = false
+        }
     }
 
-    useLibrary 'org.apache.http.legacy'
+    lint {
+        disable 'MissingTranslation'
+    }
 
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
-    compile fileTree(include: ['*.jar'], dir: 'libs')
-    compile files('libs/simple-xml-2.7.1.jar')
-    //chromecast support
-    //compile 'com.google.android.gms:play-services:4.3.23'
-    //compile 'com.android.support:support-v7-mediarouter:19.0.0'
-    compile 'com.android.support:support-v4:23.0.1'
-    compile 'com.loopj.android:android-async-http:1.4.5'
-    compile 'com.nostra13.universalimageloader:universal-image-loader:1.9.3'
-    compile 'com.joanzapata.android:android-iconify:1.0.6'
-    compile('com.crashlytics.sdk.android:crashlytics:2.2.0@aar') {
-        transitive = true;
-    }
-    compile 'com.android.support:appcompat-v7:23.0.1'
-    compile 'com.google.code.gson:gson:2.7'
-    compile 'commons-io:commons-io:2.5'
+    implementation files('libs/simple-xml-2.7.1.jar')
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.fragment:fragment:1.8.9'
+    implementation 'androidx.exifinterface:exifinterface:1.4.1'
+    implementation 'androidx.viewpager:viewpager:1.1.0'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'com.google.code.gson:gson:2.13.1'
+    implementation 'commons-io:commons-io:2.5'
+
+    // Keeps the old kotlin-stdlib-jdk7/jdk8 artifacts, now merged in kotlin-stdlib, aligned
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.24')
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
 }

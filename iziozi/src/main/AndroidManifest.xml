@@ -19,27 +19,42 @@
   ~ You should have received a copy of the GNU General Public License along with IziOzi.
   ~ If not, see http://www.gnu.org/licenses/.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="it.iziozi.iziozi" >
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" >
 
-    <!-- This permission is necessary for the long click feedback on the pictograms -->
+    <!-- Feedback when a pictogram is dragged -->
     <uses-permission android:name="android.permission.VIBRATE" />
-
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <!-- Include following permission if you load images from Internet -->
+    <!-- Search and download of the pictograms -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Include following permission if you want to allow UIL to cache images on SD card -->
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <!-- Asked only when the user records a sound for a pictogram -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
 
-    <!-- GCM requires a Google account. -->
-    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+    <!-- Since Android 11 the other apps are visible only if declared here -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <!-- A pictogram can open an application chosen by the user -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:name=".core.IOApplication"
@@ -47,20 +62,14 @@
         android:icon="@drawable/logo_org"
         android:label="@string/app_name"
         android:largeHeap="true"
+        android:enableOnBackInvokedCallback="false"
+        android:supportsRtl="false"
         android:theme="@style/AppTheme" >
-
-        <!--
-            <meta-data android:name="com.google.android.gms.version"
-            android:value="@integer/google_play_services_version" />
-        -->
-
-        <meta-data
-            android:name="android.app.default_searchable"
-            android:value=".SMImagesSearchActivity" />
 
         <activity
             android:name=".gui.IOBoardActivity"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="true"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -84,7 +93,8 @@
         </activity>
         <activity
             android:name=".gui.IOCreateButtonActivity"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:label="@string/app_name"
             android:launchMode="singleTop" >
             <meta-data
@@ -92,21 +102,10 @@
                 android:value="it.iziozi.iziozi.gui.IORemoteImageSearchActivity" />
         </activity>
         <activity
-            android:name=".gui.IOLocalImageSearchActivity"
-            android:label="@string/app_name" >
-
-            <!--
-            <intent-filter>
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-
-            <meta-data android:name="android.app.searchable"
-                android:resource="@xml/searchable"/>
-            -->
-        </activity>
-        <activity
             android:name=".gui.IORemoteImageSearchActivity"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:label="@string/app_name" >
             <intent-filter>
                 <action android:name="android.intent.action.SEARCH" />
@@ -118,6 +117,7 @@
         </activity>
         <activity
             android:name=".gui.IOAboutActivity"
+            android:exported="false"
             android:label="@string/app_name"
             android:configChanges="orientation"
             android:screenOrientation="portrait">
@@ -125,22 +125,30 @@
 
         <activity
             android:name=".gui.SpeechBoardActivity"
+            android:exported="false"
             android:label="@string/check_words" >
         </activity>
 
-        <meta-data
-            android:name="com.crashlytics.ApiKey"
-            android:value="21a2e56b3497242af9009ec69be93666a23370ed" />
-
         <activity
             android:name=".gui.IOVideoPlayerActivity"
+            android:exported="false"
             android:label="@string/title_activity_iovideo_player"
-            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout"
             android:parentActivityName=".gui.IOBoardActivity" >
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="it.iziozi.iziozi.gui.IOBoardActivity" />
         </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
     </application>
 

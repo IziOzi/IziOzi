@@ -33,7 +33,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.IconButton;
+import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -170,9 +170,14 @@ public class IOMediaManagerFragment extends ListFragment {
                 labeledName = f.getName();
             nameText.setText(labeledName);
 
-            IconButton playButton = (IconButton) convertView.findViewById(R.id.audiolistPlayButton);
-            IconButton deleteButton = (IconButton) convertView.findViewById(R.id.audiolistRecordButton);
-            final IconButton editButton = (IconButton) convertView.findViewById(R.id.audiolistEditButton);
+            Button playButton = (Button) convertView.findViewById(R.id.audiolistPlayButton);
+            Button deleteButton = (Button) convertView.findViewById(R.id.audiolistRecordButton);
+            final Button editButton = (Button) convertView.findViewById(R.id.audiolistEditButton);
+
+            IOIcons.setIcon((TextView) convertView.findViewById(R.id.imageView), IOIcons.MICROPHONE);
+            IOIcons.setIcon(playButton, IOIcons.PLAY);
+            IOIcons.setIcon(editButton, IOIcons.PENCIL);
+            IOIcons.setIcon(deleteButton, IOIcons.TRASH_O);
 
             playButton.setOnClickListener(new View.OnClickListener() {
                 @Override

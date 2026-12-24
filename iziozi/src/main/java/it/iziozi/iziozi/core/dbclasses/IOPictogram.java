@@ -21,27 +21,18 @@
 
 package it.iziozi.iziozi.core.dbclasses;
 
-import com.j256.ormlite.field.DatabaseField;
-import com.j256.ormlite.table.DatabaseTable;
 
 /**
  * Created by martinolessio on 17/04/14.
  */
 
-@DatabaseTable(tableName = "pictograms")
 public class IOPictogram {
 
-    public static final String ID_NAME = "id";
-    public static final String URL_NAME = "url";
-    public static final String FILE_NAME = "file";
 
-    @DatabaseField(id = true, columnName = "id")
     private Integer id;
 
-    @DatabaseField(columnName = "url")
     private String url;
 
-    @DatabaseField(columnName = "file")
     private String filePath;
 
     private String mDescription;

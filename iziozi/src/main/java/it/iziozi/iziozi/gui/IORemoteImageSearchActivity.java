@@ -21,19 +21,16 @@
 
 package it.iziozi.iziozi.gui;
 
+import com.bumptech.glide.Glide;
+import it.iziozi.iziozi.core.IOPictogramClient;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.app.SearchManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.os.Bundle;
-import android.os.Environment;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -46,16 +43,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.loopj.android.http.AsyncHttpClient;
-import com.loopj.android.http.FileAsyncHttpResponseHandler;
-import com.loopj.android.http.JsonHttpResponseHandler;
-import com.loopj.android.http.RequestParams;
-import com.nostra13.universalimageloader.core.ImageLoader;
 
-import org.apache.http.Header;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -63,8 +51,6 @@ import java.util.List;
 import java.util.Locale;
 
 import it.iziozi.iziozi.R;
-import it.iziozi.iziozi.core.IOApiClient;
-import it.iziozi.iziozi.core.IOApplication;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
 import it.iziozi.iziozi.helpers.IOHelper;
 
@@ -75,7 +61,6 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
 
     private TextView mEmptyTextView;
 
-    private ProgressDialog mBarProgressDialog;
     private ProgressDialog mRingProgressDialog;
 
     boolean isSpeechBoardSearch;
@@ -84,10 +69,6 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_smimages_search);
-
-        if (!IOHelper.checkForRequiredPermissions(this)) {
-            finish();
-        }
 
         mGridView = (GridView) findViewById(R.id.ImageSearchGridView);
         mEmptyTextView = (TextView) findViewById(R.id.ImageSearchNotFoundText);
@@ -103,114 +84,38 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
             @Override
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
 
-                if (IOHelper.checkForRequiredPermissions(IORemoteImageSearchActivity.this) && isExternalStorageReadable()) {
-                    final IOPictogram pictogram = mPictograms.get(position);
+                final IOPictogram pictogram = mPictograms.get(position);
+                final File pictoFile = new File(IOHelper.CONFIG_BASE_DIR, "images" + File.separator + pictogram.getFilePath());
 
-                    File baseFolder = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "images");
-                    final Character pictoChar = pictogram.getFilePath().charAt(0);
-                    final File pictoFile = new File(baseFolder + File.separator + pictoChar + "_" + pictogram.getFilePath());
-
-                    final Intent backIntent;
-                    if (isSpeechBoardSearch) {
-                        backIntent = new Intent();
-                        backIntent.putExtra(SpeechBoardActivity.IMAGE_URL, pictogram.getUrl());
-                        backIntent.putExtra(SpeechBoardActivity.IMAGE_TITLE, pictogram.getDescription());
-                    }
-                    else {
-                        backIntent = new Intent(getApplicationContext(), IOCreateButtonActivity.class);
-                        backIntent.putExtra(IOCreateButtonActivity.IMAGE_URL, pictogram.getUrl());
-                        backIntent.putExtra(IOCreateButtonActivity.IMAGE_TITLE, pictogram.getDescription());
-                    }
-
-                    if (!pictoFile.exists() && isExternalStorageWritable()) {
-
-                        baseFolder.mkdirs();
-
-                        //download it
-
-                        mBarProgressDialog = new ProgressDialog(IORemoteImageSearchActivity.this);
-                        mBarProgressDialog.setTitle(getString(R.string.image_download_title));
-                        mBarProgressDialog.setMessage(getString(R.string.download_text));
-                        mBarProgressDialog.setProgressStyle(mBarProgressDialog.STYLE_HORIZONTAL);
-                        mBarProgressDialog.setProgress(0);
-                        mBarProgressDialog.setMax(100);
-                        mBarProgressDialog.show();
-
-                        Log.d("DEBUG", pictogram.getUrl());
-
-                        AsyncHttpClient client = new AsyncHttpClient();
-                        client.get(pictogram.getUrl(), new FileAsyncHttpResponseHandler(pictoFile) {
-                            @Override
-                            public void onFailure(int statusCode, Header[] headers, Throwable throwable, File file) {
-                                if (null != mBarProgressDialog)
-                                    mBarProgressDialog.cancel();
-                                Toast.makeText(getApplicationContext(), getString(R.string.download_error), Toast.LENGTH_LONG).show();
-                            }
-
-                            @Override
-                            public void onProgress(int bytesWritten, int totalSize) {
-                                super.onProgress(bytesWritten, totalSize);
-
-                                int progress = bytesWritten / totalSize;
-                                progress *= 100;
-
-                                mBarProgressDialog.setProgress(progress);
-                            }
-
-                            @Override
-                            public void onSuccess(int statusCode, Header[] headers, File downloadedFile) {
-
-                                if (pictoFile.exists()) {
-                                    if (isSpeechBoardSearch) {
-                                        backIntent.putExtra(SpeechBoardActivity.IMAGE_FILE, pictoFile.toString());
-                                        setResult(Activity.RESULT_OK, backIntent);
-                                        finish();
-                                    }
-                                    else {
-                                        backIntent.putExtra(IOCreateButtonActivity.IMAGE_FILE, pictoFile.toString());
-                                        finish();
-                                        startActivity(backIntent);
-                                    }
-                                } else {
-                                    Toast.makeText(getApplicationContext(), getString(R.string.image_save_error), Toast.LENGTH_SHORT).show();
-                                    mBarProgressDialog.cancel();
-                                }
-                            }
-                        });
-                    } else {
-                        //file already exists
-                        if (isSpeechBoardSearch) {
-                            backIntent.putExtra(SpeechBoardActivity.IMAGE_FILE, pictoFile.toString());
-                            setResult(Activity.RESULT_OK, backIntent);
-                            finish();
-                        }
-                        else {
-                            backIntent.putExtra(IOCreateButtonActivity.IMAGE_FILE, pictoFile.toString());
-                            finish();
-                            startActivity(backIntent);
-                        }
-                    }
+                if (pictoFile.exists()) {
+                    returnPictogram(pictogram, pictoFile);
+                    return;
                 }
+
+                final ProgressDialog progressDialog = ProgressDialog.show(IORemoteImageSearchActivity.this,
+                        getString(R.string.image_download_title), getString(R.string.download_text), true);
+
+                IOPictogramClient.download(pictogram.getUrl(), pictoFile, new IOPictogramClient.Callback<File>() {
+                    @Override
+                    public void onSuccess(File file) {
+                        if (isDestroyed())
+                            return;
+                        progressDialog.dismiss();
+                        returnPictogram(pictogram, file);
+                    }
+
+                    @Override
+                    public void onFailure(Exception error) {
+                        if (isDestroyed())
+                            return;
+                        progressDialog.dismiss();
+                        Toast.makeText(getApplicationContext(), getString(R.string.download_error), Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         });
 
-        ConnectivityManager cm = (ConnectivityManager) getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-        if (activeNetwork == null) {
-            new AlertDialog.Builder(this)
-                    .setCancelable(true)
-                    .setTitle(getString(R.string.warning))
-                    .setMessage(getString(R.string.data_connection_needed))
-                    .setNegativeButton(getString(R.string.continue_string), new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            finish();
-                        }
-                    })
-                    .create()
-                    .show();
-        } else
-            handleIntent(getIntent());
+        handleIntent(getIntent());
 
     }
 
@@ -228,95 +133,57 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
         }
     }
 
+    private void returnPictogram(IOPictogram pictogram, File file) {
+        if (isSpeechBoardSearch) {
+            Intent result = new Intent();
+            result.putExtra(SpeechBoardActivity.IMAGE_URL, pictogram.getUrl());
+            result.putExtra(SpeechBoardActivity.IMAGE_TITLE, pictogram.getDescription());
+            result.putExtra(SpeechBoardActivity.IMAGE_FILE, file.toString());
+            setResult(RESULT_OK, result);
+            finish();
+        } else {
+            Intent backIntent = new Intent(this, IOCreateButtonActivity.class);
+            backIntent.putExtra(IOCreateButtonActivity.IMAGE_URL, pictogram.getUrl());
+            backIntent.putExtra(IOCreateButtonActivity.IMAGE_TITLE, pictogram.getDescription());
+            backIntent.putExtra(IOCreateButtonActivity.IMAGE_FILE, file.toString());
+            finish();
+            startActivity(backIntent);
+        }
+    }
+
     private void searchImages(String queryString) {
 
+        mPictograms = new ArrayList<IOPictogram>();
+        mEmptyTextView.setVisibility(View.INVISIBLE);
+
+        if (queryString == null || queryString.trim().length() == 0) {
+            mEmptyTextView.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        if (mRingProgressDialog != null)
+            mRingProgressDialog.dismiss();
         mRingProgressDialog = ProgressDialog.show(this, getString(R.string.please_wait), getString(R.string.search_in_progress), true);
 
-        mPictograms = new ArrayList<IOPictogram>();
-
-        SharedPreferences prefs = getSharedPreferences(IOApplication.APPLICATION_NAME, Context.MODE_PRIVATE);
-
-        prefs.getString(IOApplication.APPLICATION_LOCALE, Locale.getDefault().getLanguage());
-
-        RequestParams params = new RequestParams();
-
-        params.put("q", queryString);
-        params.put("lang", Locale.getDefault().getLanguage());
-
-        IOApiClient.get("pictures", params, new JsonHttpResponseHandler() {
-
+        IOPictogramClient.search(queryString, Locale.getDefault().getLanguage(), new IOPictogramClient.Callback<List<IOPictogram>>() {
             @Override
-            public void onStart() {
-                super.onStart();
-                Log.d("http debug", getRequestURI().toString());
+            public void onSuccess(List<IOPictogram> pictograms) {
+                if (isDestroyed())
+                    return;
+                mRingProgressDialog.dismiss();
+                mPictograms = pictograms;
+                mEmptyTextView.setVisibility(pictograms.isEmpty() ? View.VISIBLE : View.INVISIBLE);
+                ((RemoteImagesGridAdapter) mGridView.getAdapter()).notifyDataSetChanged();
             }
 
             @Override
-            public void onSuccess(int statusCode, Header[] headers, JSONObject response) {
-                super.onSuccess(statusCode, headers, response);
-
-                //something went wrong
-
-                Toast.makeText(getApplicationContext(), getString(R.string.unexpected_response), Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onFinish() {
-                super.onFinish();
-
-                mRingProgressDialog.cancel();
-            }
-
-            @Override
-            public void onSuccess(int statusCode, Header[] headers, JSONArray response) {
-                super.onSuccess(statusCode, headers, response);
-
-                //Correct response
-
-                int iter = response.length();
-
-                if (iter == 0) {
-
-                    mEmptyTextView.setVisibility(View.VISIBLE);
-
-                } else {
-                    for (int i = 0; i < iter; i++) {
-                        try {
-                            JSONObject jsonObject = response.getJSONObject(i);
-
-                            IOPictogram pictogram = new IOPictogram();
-
-                            pictogram.setId(jsonObject.getInt("id"));
-                            pictogram.setFilePath(jsonObject.getString("file"));
-                            pictogram.setUrl(jsonObject.getString("deepurl"));
-                            String text = jsonObject.getString("text");
-                            pictogram.setDescription(text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase());
-                            //TODO: add type or category
-
-                            mPictograms.add(pictogram);
-
-                        } catch (JSONException e) {
-                            e.printStackTrace();
-                        }
-
-                        RemoteImagesGridAdapter gridAdapter = (RemoteImagesGridAdapter) mGridView.getAdapter();
-                        gridAdapter.notifyDataSetChanged();
-                        gridAdapter.notifyDataSetInvalidated();
-                    }
-                }
-            }
-
-            @Override
-            public void onFailure(int statusCode, Header[] headers, Throwable throwable, JSONObject errorResponse) {
-                super.onFailure(statusCode, headers, throwable, errorResponse);
-
-                //Timeout, 500, no connection
-
+            public void onFailure(Exception error) {
+                if (isDestroyed())
+                    return;
+                mRingProgressDialog.dismiss();
                 Toast.makeText(getApplicationContext(), getString(R.string.request_error), Toast.LENGTH_SHORT).show();
             }
         });
-
-
     }
 
     @Override
@@ -370,9 +237,10 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
 
             IOPictogram pictogram = mPictograms.get(position);
 
-            ImageLoader imageLoader = ImageLoader.getInstance();
-
-            imageLoader.displayImage(pictogram.getUrl(), imageView);
+            Glide.with(IORemoteImageSearchActivity.this)
+                    .load(pictogram.getUrl())
+                    .fitCenter()
+                    .into(imageView);
 
             Log.d("pictogram debug", pictogram.getUrl());
 
@@ -382,29 +250,6 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
 
             return convertView;
         }
-    }
-
-    /* Checks if external storage is available for read and write */
-    public boolean isExternalStorageWritable() {
-        if (IOHelper.checkForRequiredPermissions(this)) {
-            String state = Environment.getExternalStorageState();
-            if (Environment.MEDIA_MOUNTED.equals(state)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* Checks if external storage is available to at least read */
-    public boolean isExternalStorageReadable() {
-        if (IOHelper.checkForRequiredPermissions(this)) {
-            String state = Environment.getExternalStorageState();
-            if (Environment.MEDIA_MOUNTED.equals(state) ||
-                    Environment.MEDIA_MOUNTED_READ_ONLY.equals(state)) {
-                return true;
-            }
-        }
-        return false;
     }
 
 

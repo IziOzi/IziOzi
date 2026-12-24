@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2014 Martino Lessio -
+ * www.martinolessio.com
+ * martino [at] iziozi [dot] org
+ *
+ *
+ * This file is part of the IziOzi project.
+ *
+ * IziOzi is free software:
+ * you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version.
+ *
+ * IziOzi is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with IziOzi.
+ * If not, see http://www.gnu.org/licenses/.
+ */
+
+package it.iziozi.iziozi.core;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.util.List;
+
+import it.iziozi.iziozi.core.dbclasses.IOPictogram;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {23, 35})
+public class IOPictogramClientTest {
+
+    @Test
+    public void readsTheArasaacResponse() throws Exception {
+        List<IOPictogram> pictograms = IOPictogramClient.parse("[{\"_id\":5989,\"keywords\":["
+                + "{\"type\":2,\"keyword\":\"edificio\"},{\"type\":2,\"keyword\":\"casa\"}]},{\"_id\":7}]", "Casa");
+
+        assertEquals(2, pictograms.size());
+        assertEquals(Integer.valueOf(5989), pictograms.get(0).getId());
+        assertEquals("Casa", pictograms.get(0).getDescription());
+        assertEquals("https://static.arasaac.org/pictograms/5989/5989_500.png", pictograms.get(0).getUrl());
+        assertEquals("arasaac_5989.png", pictograms.get(0).getFilePath());
+        assertEquals("Casa", pictograms.get(1).getDescription());
+    }
+}

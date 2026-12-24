@@ -1,5 +1,7 @@
 package it.iziozi.iziozi.gui;
 
+import java.util.List;
+import it.iziozi.iziozi.core.IOPictogramClient;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.SearchManager;
@@ -7,7 +9,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.Menu;
@@ -22,15 +24,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.loopj.android.http.AsyncHttpClient;
-import com.loopj.android.http.FileAsyncHttpResponseHandler;
-import com.loopj.android.http.JsonHttpResponseHandler;
-import com.loopj.android.http.RequestParams;
 
-import org.apache.http.Header;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -39,7 +33,6 @@ import java.util.HashMap;
 import java.util.Locale;
 
 import it.iziozi.iziozi.R;
-import it.iziozi.iziozi.core.IOApiClient;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
 import it.iziozi.iziozi.helpers.IOHelper;
 
@@ -54,8 +47,6 @@ public class SpeechBoardActivity extends AppCompatActivity implements View.OnCli
     public static final String IMAGE_FILE = "image_file";
     public static final String IMAGE_URL = "image_url";
     public static final String IMAGE_TITLE = "image_title";
-
-    AsyncHttpClient client;
 
     ArrayList<String> wordsFromUser;
     ArrayList<HashMap<String, String>> downloadedImagesInfo;
@@ -76,7 +67,6 @@ public class SpeechBoardActivity extends AppCompatActivity implements View.OnCli
 
         downloadedImagesInfo = new ArrayList<>();
 
-        client = new AsyncHttpClient();
         wordsFromUser = null;
 
         btnDone = (Button) findViewById(R.id.btnSpeechDone);
@@ -406,51 +396,24 @@ public class SpeechBoardActivity extends AppCompatActivity implements View.OnCli
         if (words.size() == 0) checkDownloadedImagesAndFinish();
 
         else {
-            RequestParams params = new RequestParams();
-
             final String query = words.remove(0);
             currentDownloadNum++;
             tvDownloadInfo.setText(getString(R.string.downloading) + currentDownloadNum
                     + "/" + totalToDownload);
 
-            params.put("q", query);
-            params.put("lang", Locale.getDefault().getLanguage());
-
-            IOApiClient.get("pictures", params, new JsonHttpResponseHandler() {
+            IOPictogramClient.search(query, Locale.getDefault().getLanguage(), new IOPictogramClient.Callback<List<IOPictogram>>() {
                 @Override
-                public void onSuccess(int statusCode, Header[] headers, JSONArray response) {
-                    super.onSuccess(statusCode, headers, response);
+                public void onSuccess(List<IOPictogram> pictograms) {
+                    if (isDestroyed())
+                        return;
 
-                    // correct response
-                    int iter = response.length();
-
-                    if (iter == 0) {
-                        // no images
+                    if (pictograms.isEmpty()) {
                         Toast.makeText(getApplicationContext(), getString(R.string.no_images), Toast.LENGTH_SHORT).show();
                         remoteSearchForImages(wordsFromUser);
 
-                    } else if (iter == 1) {
+                    } else if (pictograms.size() == 1) {
                         // just one image, download it
-                        try {
-                            JSONObject jsonObject = response.getJSONObject(0);
-
-                            IOPictogram pictogram = new IOPictogram();
-
-                            pictogram.setId(jsonObject.getInt("id"));
-                            pictogram.setFilePath(jsonObject.getString("file"));
-                            pictogram.setUrl(jsonObject.getString("deepurl"));
-                            String text = jsonObject.getString("text");
-                            pictogram.setDescription(text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase());
-
-                            File baseFolder = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "images");
-                            Character pictoChar = pictogram.getFilePath().charAt(0);
-                            File pictoFile = new File(baseFolder + File.separator + pictoChar + "_" + pictogram.getFilePath());
-
-                            client.get(pictogram.getUrl(), new FileAsyncHandler(pictoFile, pictogram));
-
-                        } catch (JSONException e) {
-                            Log.d("IziOzi", e.toString());
-                        }
+                        downloadPictogram(pictograms.get(0));
 
                     } else {
                         Intent intent = new Intent(getApplicationContext(), IORemoteImageSearchActivity.class);
@@ -461,43 +424,43 @@ public class SpeechBoardActivity extends AppCompatActivity implements View.OnCli
                         startActivityForResult(intent, SPEECH_REMOTE_SEARCH_CODE);
                     }
                 }
+
+                @Override
+                public void onFailure(Exception error) {
+                    if (isDestroyed())
+                        return;
+                    Toast.makeText(getApplicationContext(), getString(R.string.request_error), Toast.LENGTH_SHORT).show();
+                    remoteSearchForImages(wordsFromUser);
+                }
             });
         }
     }
 
-    private class FileAsyncHandler extends FileAsyncHttpResponseHandler {
+    private void downloadPictogram(final IOPictogram pictogram) {
+        File target = new File(IOHelper.CONFIG_BASE_DIR, "images" + File.separator + pictogram.getFilePath());
 
-        File f;
-        IOPictogram pictogram;
+        IOPictogramClient.download(pictogram.getUrl(), target, new IOPictogramClient.Callback<File>() {
+            @Override
+            public void onSuccess(File file) {
+                if (isDestroyed())
+                    return;
 
-        public FileAsyncHandler(File file, IOPictogram pictogram) {
-            super(file);
-            this.f = file;
-            this.pictogram = pictogram;
-        }
-
-        @Override
-        public void onFailure(int statusCode, Header[] headers, Throwable throwable, File file) {
-            Toast.makeText(getApplicationContext(), getString(R.string.download_error), Toast.LENGTH_LONG).show();
-            remoteSearchForImages(wordsFromUser);
-        }
-
-        @Override
-        public void onSuccess(int statusCode, Header[] headers, File file) {
-            if (f.exists()) {
-                // save pictogram
                 HashMap<String, String> data = new HashMap<>();
                 data.put(IMAGE_URL, pictogram.getUrl());
                 data.put(IMAGE_TITLE, pictogram.getDescription());
-                data.put(IMAGE_FILE, f.toString());
-
+                data.put(IMAGE_FILE, file.toString());
                 downloadedImagesInfo.add(data);
 
-            } else {
-                Toast.makeText(getApplicationContext(), getString(R.string.image_save_error), Toast.LENGTH_SHORT).show();
+                remoteSearchForImages(wordsFromUser);
             }
 
-            remoteSearchForImages(wordsFromUser);
-        }
+            @Override
+            public void onFailure(Exception error) {
+                if (isDestroyed())
+                    return;
+                Toast.makeText(getApplicationContext(), getString(R.string.download_error), Toast.LENGTH_LONG).show();
+                remoteSearchForImages(wordsFromUser);
+            }
+        });
     }
 }

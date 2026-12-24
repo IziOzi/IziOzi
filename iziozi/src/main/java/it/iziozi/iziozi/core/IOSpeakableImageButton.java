@@ -28,7 +28,6 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
-import android.os.Environment;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.widget.ImageButton;
@@ -190,30 +189,41 @@ public class IOSpeakableImageButton extends ImageButton {
     }
 
     public String getmImageFile() {
+        return resolveMediaFile(mImageFile, "images");
+    }
 
-/*
-        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT )
-            return mImageFile.replace("emulated/0", "sdcard0");
-*/
+    /**
+     * Media files are stored in the folder of their board and referenced by name. Old boards can
+     * hold absolute paths that are not valid on this device: only the file name is used then.
+     */
+    private static String resolveMediaFile(String fileName, String folder) {
+        if (fileName == null || fileName.length() == 0)
+            return fileName;
 
-        if (mImageFile == null || mImageFile == "")
-            return mImageFile;
+        File file = new File(fileName);
+        if (file.isAbsolute() && file.exists())
+            return fileName;
 
-        if (!mImageFile.contains("/"))
-            return IOHelper.CONFIG_BASE_DIR + File.separator + "images" + File.separator +  mImageFile;
+        return IOHelper.CONFIG_BASE_DIR + File.separator + folder + File.separator + file.getName();
+    }
 
-        if (mImageFile.indexOf("IziOzi") != -1)
-            return Environment.getExternalStorageDirectory() + "/iziozi" + mImageFile.split("IziOzi")[1];
+    /**
+     * The path of a file that is already in the folder of the current board is reduced to its name,
+     * so that the board can be renamed, copied or sent to another device.
+     */
+    private static String toMediaReference(String fileName, String folder) {
+        if (fileName == null)
+            return null;
 
-        if (mImageFile.indexOf("iziozi") != -1)
-            return Environment.getExternalStorageDirectory() + "/iziozi" + mImageFile.split("iziozi")[1];
+        File file = new File(fileName);
+        if (new File(IOHelper.CONFIG_BASE_DIR, folder).equals(file.getParentFile()))
+            return file.getName();
 
-
-        return mImageFile;
+        return fileName;
     }
 
     public void setmImageFile(String mImageFile) {
-        this.mImageFile = mImageFile;
+        this.mImageFile = toMediaReference(mImageFile, "images");
     }
 
     public String getmTitle() {
@@ -237,33 +247,19 @@ public class IOSpeakableImageButton extends ImageButton {
     }
 
     public String getAudioFile() {
-
-        if(mAudioFile == null || mAudioFile == "")
-            return mAudioFile;
-
-        if (!mAudioFile.contains("/"))
-            return IOHelper.CONFIG_BASE_DIR + File.separator + "audio" + File.separator +  mAudioFile;
-
-        return mAudioFile;
+        return resolveMediaFile(mAudioFile, "audio");
     }
 
     public void setAudioFile(String mAudioFile) {
-        this.mAudioFile = mAudioFile;
+        this.mAudioFile = toMediaReference(mAudioFile, "audio");
     }
 
     public String getVideoFile() {
-
-        if(mVideoFile == null || mVideoFile == "")
-            return mVideoFile;
-
-        if (!mVideoFile.contains("/"))
-            return IOHelper.CONFIG_BASE_DIR + File.separator + "video" + File.separator +  mVideoFile;
-
-        return mVideoFile;
+        return resolveMediaFile(mVideoFile, "video");
     }
 
     public void setVideoFile(String mVideoFile) {
-        this.mVideoFile = mVideoFile;
+        this.mVideoFile = toMediaReference(mVideoFile, "video");
     }
 
     public Boolean getIsMatrioska() {

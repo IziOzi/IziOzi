@@ -21,6 +21,8 @@
 
 package it.iziozi.iziozi.gui;
 
+import android.content.ActivityNotFoundException;
+import android.content.res.Resources;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -35,13 +37,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
-import android.os.Environment;
 import android.os.Handler;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
-import android.support.v4.app.Fragment;
-import android.support.v4.app.FragmentManager;
-import android.support.v7.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -55,7 +56,6 @@ import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.IconTextView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -64,17 +64,15 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.joanzapata.android.iconify.Iconify;
+import it.iziozi.iziozi.gui.components.IOIcons;
 
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -150,15 +148,15 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     * Pagination vars
     * */
     private int mActualIndex = 0;
-    private IconTextView mLeftNavigationButton;
-    private IconTextView mRightNavigationButton;
-    private IconTextView mLeftEditButton;
-    private IconTextView mRightEditButton;
-    private IconTextView mCenterTrashNavigationButton;
+    private TextView mLeftNavigationButton;
+    private TextView mRightNavigationButton;
+    private TextView mLeftEditButton;
+    private TextView mRightEditButton;
+    private TextView mCenterTrashNavigationButton;
     private FrameLayout mFrameLayout;
 
-    private IconTextView mCenterBackButton;
-    private IconTextView mCenterHomeButton;
+    private TextView mCenterBackButton;
+    private TextView mCenterHomeButton;
 
     private String mPlayingFile = null;
 
@@ -201,8 +199,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
         setContentView(R.layout.activity_board);
 
-        if (IOHelper.checkForRequiredPermissions(this))
-            this.init();
+        this.init();
     }
 
     private void init() {
@@ -216,7 +213,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         String action = intent.getAction();
         String type = intent.getType();
 
-        if (action == Intent.ACTION_VIEW && ("application/octet-stream".equals(type) || "application/iziozi".equals(type))) {
+        if (Intent.ACTION_VIEW.equals(action) && ("application/octet-stream".equals(type) || "application/iziozi".equals(type))) {
             Log.d(TAG, "Importing board from onCreate");
             this.handleBoardImport(intent);
         }
@@ -242,7 +239,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         SharedPreferences prefs = getSharedPreferences("tutorial", Context.MODE_PRIVATE);
         SharedPreferences langPrefs = getSharedPreferences("lang", Context.MODE_PRIVATE);
 
-        langSelection = langPrefs.getInt("lang", 0);
+        langSelection = langPrefs.getInt("lang", defaultLanguageIndex());
         showTutorial = prefs.getBoolean("showTutorial", true);
 
         mActualLevel = mActiveConfig.getLevel();
@@ -270,7 +267,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         * Neurosky Mindwave support
         * */
 /*
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
             btAdapter = BluetoothAdapter.getDefaultAdapter();
             if (btAdapter != null) {
                 tgDevice = new TGDevice(btAdapter, handler);
@@ -307,7 +304,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                         // LOW_PROFILE, HIDE_NAVIGATION, or FULLSCREEN flags are set.
                         if (visibility == View.VISIBLE && IOBoardActivity.this.mUnlockAlert == null) {
                             // TODO: The system bars are visible.
-                            if (mUILocked && !IOGlobalConfiguration.isEditing && IOHelper.canGoImmersive())
+                            if (mUILocked && !IOGlobalConfiguration.isEditing)
                                 showUnlockAlert();
 
                         } else {
@@ -431,7 +428,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         LinearLayout leftNavigationLayout = (LinearLayout) findViewById(R.id.leftLayoutNavigationContainer);
         LinearLayout rightNavigationLayout = (LinearLayout) findViewById(R.id.rightLayoutNavigationContainer);
 
-        mCenterBackButton = new IconTextView(this);
+        mCenterBackButton = new TextView(this);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams((int) getResources().getDimension(R.dimen.navigation_bar_button_size), (int) getResources().getDimension(R.dimen.navigation_bar_button_size));
         mCenterBackButton.setLayoutParams(params);
@@ -440,7 +437,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mCenterBackButton.setTextColor(Color.WHITE);
 
         mCenterBackButton.setTextSize(32);
-        Iconify.setIcon(mCenterBackButton, Iconify.IconValue.fa_arrow_up);
+        IOIcons.setIcon(mCenterBackButton, IOIcons.ARROW_UP);
 
         centerNavigationLayout.addView(mCenterBackButton);
 
@@ -456,7 +453,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         });
 
 
-        mCenterHomeButton = new IconTextView(this);
+        mCenterHomeButton = new TextView(this);
 
         params.setMargins((int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 20, getResources().getDisplayMetrics()), 0, 0, 0);
         mCenterHomeButton.setLayoutParams(params);
@@ -465,7 +462,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mCenterHomeButton.setBackground(getResources().getDrawable(R.drawable.circular_shape));
         mCenterHomeButton.setTextColor(Color.WHITE);
 
-        Iconify.setIcon(mCenterHomeButton, Iconify.IconValue.fa_home);
+        IOIcons.setIcon(mCenterHomeButton, IOIcons.HOME);
 
         centerNavigationLayout.addView(mCenterHomeButton);
 
@@ -481,7 +478,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             }
         });
 
-        mLeftNavigationButton = new IconTextView(this);
+        mLeftNavigationButton = new TextView(this);
 
         params.setMargins(0, 0, 0, 0);
         mLeftNavigationButton.setLayoutParams(params);
@@ -490,7 +487,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mLeftNavigationButton.setTextColor(Color.WHITE);
 
         mLeftNavigationButton.setTextSize(32);
-        Iconify.setIcon(mLeftNavigationButton, Iconify.IconValue.fa_arrow_left);
+        IOIcons.setIcon(mLeftNavigationButton, IOIcons.ARROW_LEFT);
 
         leftNavigationLayout.addView(mLeftNavigationButton);
 
@@ -504,7 +501,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
         mLeftNavigationButton.setVisibility(View.INVISIBLE);
 
-        mLeftEditButton = new IconTextView(this);
+        mLeftEditButton = new TextView(this);
 
         params.setMargins(20, 0, 0, 0);
         mLeftEditButton.setLayoutParams(params);
@@ -513,7 +510,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mLeftEditButton.setTextColor(Color.WHITE);
 
         mLeftEditButton.setTextSize(32);
-        Iconify.setIcon(mLeftEditButton, Iconify.IconValue.fa_plus);
+        IOIcons.setIcon(mLeftEditButton, IOIcons.PLUS);
 
         leftNavigationLayout.addView(mLeftEditButton);
 
@@ -528,7 +525,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             }
         });
 
-        mRightEditButton = new IconTextView(this);
+        mRightEditButton = new TextView(this);
 
         mRightEditButton.setLayoutParams(params);
         mRightEditButton.setGravity(Gravity.CENTER);
@@ -536,7 +533,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mRightEditButton.setTextColor(Color.WHITE);
 
         mRightEditButton.setTextSize(32);
-        Iconify.setIcon(mRightEditButton, Iconify.IconValue.fa_plus);
+        IOIcons.setIcon(mRightEditButton, IOIcons.PLUS);
 
         rightNavigationLayout.addView(mRightEditButton);
 
@@ -555,7 +552,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mRightEditButton.setVisibility(View.GONE);
         mLeftEditButton.setVisibility(View.GONE);
 
-        mRightNavigationButton = new IconTextView(this);
+        mRightNavigationButton = new TextView(this);
 
         mRightNavigationButton.setLayoutParams(params);
         mRightNavigationButton.setGravity(Gravity.CENTER);
@@ -563,7 +560,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mRightNavigationButton.setTextColor(Color.WHITE);
 
         mRightNavigationButton.setTextSize(32);
-        Iconify.setIcon(mRightNavigationButton, Iconify.IconValue.fa_arrow_right);
+        IOIcons.setIcon(mRightNavigationButton, IOIcons.ARROW_RIGHT);
 
         rightNavigationLayout.addView(mRightNavigationButton);
 
@@ -580,7 +577,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             mRightNavigationButton.setVisibility(View.INVISIBLE);
 
 
-        mCenterTrashNavigationButton = new IconTextView(this);
+        mCenterTrashNavigationButton = new TextView(this);
 
         mCenterTrashNavigationButton.setLayoutParams(params);
         mCenterTrashNavigationButton.setGravity(Gravity.CENTER);
@@ -588,7 +585,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mCenterTrashNavigationButton.setTextColor(Color.WHITE);
 
         mCenterTrashNavigationButton.setTextSize(32);
-        Iconify.setIcon(mCenterTrashNavigationButton, Iconify.IconValue.fa_trash_o);
+        IOIcons.setIcon(mCenterTrashNavigationButton, IOIcons.TRASH_O);
 
         centerNavigationLayout.addView(mCenterTrashNavigationButton);
 
@@ -622,89 +619,59 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         mCenterBackButton.setVisibility(View.GONE);
     }
 
-    private void copyInputStreamToFile(InputStream in, File file) {
-        try {
-            OutputStream out = new FileOutputStream(file);
-            byte[] buf = new byte[1024];
-            int len;
-            while ((len = in.read(buf)) > 0) {
-                out.write(buf, 0, len);
-            }
-            out.close();
-            in.close();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-
     private void handleBoardImport(Intent intent) {
-        Uri boardUri = (Uri) intent.getData();
-        if (boardUri != null) {
+        Uri boardUri = intent.getData();
+        // Clear the request, so that it isn't handled again
+        intent.setType(null);
 
-            intent.setType(null);
+        if (boardUri == null)
+            return;
 
-            InputStream inputStream = null;
-            try {
-                inputStream = getContentResolver().openInputStream(boardUri);
-            } catch (FileNotFoundException e) {
-                e.printStackTrace();
+        File importsDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + File.separator + "imports");
+
+        try {
+            FileUtils.deleteDirectory(importsDir);
+            File contentDir = new File(importsDir, "content");
+            contentDir.mkdirs();
+
+            File importFile = new File(importsDir, "import.zip");
+            InputStream inputStream = getContentResolver().openInputStream(boardUri);
+            if (inputStream == null)
+                throw new FileNotFoundException(boardUri.toString());
+            FileUtils.copyInputStreamToFile(inputStream, importFile);
+            IOHelper.unzip(importFile, contentDir);
+
+            // The archive holds a folder with the name of the board
+            File extractedDir = null;
+            for (File candidate : contentDir.listFiles()) {
+                if (new File(candidate, candidate.getName() + ".json").isFile())
+                    extractedDir = candidate;
             }
-            File importsDir = new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "imports");
-            importsDir.mkdirs();
-            File importFile = new File(importsDir, "import");
+            if (extractedDir == null)
+                throw new IOException("Not an IziOzi board: " + boardUri);
 
-            this.copyInputStreamToFile(inputStream, importFile);
+            File boardsDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + File.separator + "boards");
+            String name = extractedDir.getName();
+            File targetDir = new File(boardsDir, name);
+            for (int classifier = 2; targetDir.exists(); classifier++)
+                targetDir = new File(boardsDir, name + "_" + classifier);
 
-            try {
-                IOHelper.unzip(importFile, importsDir);
-                importFile.delete();
+            FileUtils.moveDirectory(extractedDir, targetDir);
+            if (!targetDir.getName().equals(name))
+                FileUtils.moveFile(new File(targetDir, name + ".json"), new File(targetDir, targetDir.getName() + ".json"));
 
-                //Fix for issue #279
-                if(importsDir.listFiles() != null) {
+            if (mActiveConfig != null)
+                mActiveConfig.save(mActualConfigName);
 
-                    File extractedDir = new File(importsDir, importsDir.listFiles()[importsDir.listFiles().length - 1].getName().replace(".iziozi", ""));
-                    File targetDir = new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + extractedDir.getName());
-                    if (targetDir.exists()) {
-                        int classifier = 2;
-                        File alternateTargetDir = new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + extractedDir.getName() + "_" + classifier);
-
-                        while (alternateTargetDir.exists()) {
-                            classifier++;
-                            alternateTargetDir = new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + extractedDir.getName() + "_" + classifier);
-                        }
-
-                        File oldJson = new File(extractedDir, targetDir.getName() + ".json");
-                        File newJson = new File(extractedDir, alternateTargetDir.getName() + ".json");
-
-                        FileUtils.copyFile(oldJson, newJson);
-
-                        oldJson.delete();
-
-                        targetDir = alternateTargetDir;
-
-                    }
-
-
-                    extractedDir.renameTo(new File(extractedDir.getParentFile(), targetDir.getName()));
-
-                    FileUtils.moveDirectoryToDirectory(new File(extractedDir.getParentFile(), targetDir.getName()), new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "boards"), false);
-
-                    extractedDir.delete();
-
-                    if (mActiveConfig != null) {
-                        mActiveConfig.save(mActualConfigName);
-                    }
-
-                    IOConfiguration.getSavedConfiguration(targetDir.getName() + ".xml");
-
-                }
-
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            getSharedPreferences(IOApplication.APPLICATION_NAME, Context.MODE_PRIVATE).edit()
+                    .putString(IOGlobalConfiguration.IO_LAST_BOARD_USED, targetDir.getName() + ".xml")
+                    .commit();
+        } catch (IOException | SecurityException e) {
+            Log.e(TAG, "Unable to import the board", e);
+            Toast.makeText(this, getString(R.string.import_error), Toast.LENGTH_LONG).show();
+        } finally {
+            FileUtils.deleteQuietly(importsDir);
         }
-
     }
 
     private void displayTutorialExitDialog() {
@@ -1024,8 +991,14 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                     Intent intent = new Intent();
                     intent.setClassName(spkBtn.getIntentPackageName(),
                             spkBtn.getIntentName());
-                    startActivity(intent);
 
+                    // The linked application may have been removed
+                    try {
+                        startActivity(intent);
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        Log.w(TAG, "Unable to open " + spkBtn.getIntentPackageName(), e);
+                        Toast.makeText(this, getString(R.string.application_unavailable), Toast.LENGTH_LONG).show();
+                    }
                 }
             }
         }
@@ -1044,15 +1017,6 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     @Override
     protected void onResume() {
 
-        Intent intent = getIntent();
-        String action = intent.getAction();
-        String type = intent.getType();
-
-        if (action == Intent.ACTION_VIEW && ("application/octet-stream".equals(type) || "application/iziozi".equals(type))) {
-            Log.d(TAG, "Importing board from onResume");
-            this.handleBoardImport(intent);
-        }
-
 /*
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
 */
@@ -1069,6 +1033,9 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
+        if (tts != null)
+            tts.shutdown();
 
         if (mUnlockAlert != null && mUnlockAlert.isShowing())
             mUnlockAlert.dismiss();
@@ -1112,19 +1079,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         switch (item.getItemId()) {
 
             case R.id.action_create_pdf:
-                if (Build.VERSION.SDK_INT >= 19) {
-                    if (!Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED)) {
-                        Toast.makeText(this, getString(R.string.external_storage_permission), Toast.LENGTH_LONG)
-                                .show();
-
-                    } else {
-                        PdfCreatorTask pdfCreateTask = new PdfCreatorTask(this, IOHelper.getOrientation(this));
-                        pdfCreateTask.execute(mActualLevel);
-                    }
-                } else {
-                    Toast.makeText(this, getString(R.string.feature_unavailable), Toast.LENGTH_SHORT)
-                            .show();
-                }
+                new PdfCreatorTask(this, IOHelper.getOrientation(this)).execute(mActualLevel);
                 break;
 
             case R.id.action_settings: {
@@ -1308,15 +1263,10 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             case R.id.action_export: {
                 if (IOHelper.exportBoard()) {
 
-                    File packFile = new File(Environment.getExternalStorageDirectory() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "exports" + File.separator + mActualConfigName + ".iziozi");
+                    File packFile = new File(IOHelper.getStorageRoot() + File.separator + IOApplication.APPLICATION_NAME + File.separator + "exports" + File.separator + mActualConfigName + ".iziozi");
 
                     if (packFile.exists()) {
-                        Intent sharingIntent = new Intent(Intent.ACTION_SEND);
-                        Uri fileUri = Uri.fromFile(packFile);
-                        Log.d("DEBUG", fileUri.toString());
-                        sharingIntent.setType("*/*");
-                        sharingIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
-                        startActivity(Intent.createChooser(sharingIntent, getString(R.string.export_share_msg)));
+                        IOHelper.shareFile(this, packFile, "application/octet-stream", getString(R.string.export_share_msg));
                     }
                 } else {
                     Toast.makeText(this, R.string.export_error, Toast.LENGTH_LONG).show();
@@ -1352,7 +1302,11 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                     recordAudio.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                     recordAudio.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().getLanguage());
 
-                    startActivityForResult(recordAudio, SPEECH_RECOGNIZER_CODE);
+                    try {
+                        startActivityForResult(recordAudio, SPEECH_RECOGNIZER_CODE);
+                    } catch (ActivityNotFoundException e) {
+                        Toast.makeText(IOBoardActivity.this, getString(R.string.feature_unavailable), Toast.LENGTH_LONG).show();
+                    }
                 } else {
                     Toast.makeText(IOBoardActivity.this, getString(R.string.speech_board_error), Toast.LENGTH_LONG).show();
                 }
@@ -1366,12 +1320,20 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         return super.onOptionsItemSelected(item);
     }
 
+    /**
+     * The language of the device if IziOzi is translated, English otherwise.
+     */
+    private int defaultLanguageIndex() {
+        int index = Arrays.asList(languageCode).indexOf(Resources.getSystem().getConfiguration().locale.getLanguage());
+        return index >= 0 ? index : 1;
+    }
+
     private void setLocale(int newLangSelection) {
         Locale locale = new Locale(languageCode[newLangSelection]);
         Locale oldLocale = Locale.getDefault();
         Locale.setDefault(locale);
 
-        Configuration conf = new Configuration();
+        Configuration conf = new Configuration(getBaseContext().getResources().getConfiguration());
         conf.locale = locale;
         getBaseContext().getResources().updateConfiguration(conf, getBaseContext().getResources().getDisplayMetrics());
 
@@ -1390,7 +1352,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
      */
     private void newBoard() {
 
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
             new AlertDialog.Builder(this)
                     .setTitle(getResources().getString(R.string.warning))
                     .setMessage(getString(R.string.new_board_alert))
@@ -1408,20 +1370,12 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                             alert.setPositiveButton(getString(R.string.confirm), new DialogInterface.OnClickListener() {
                                 public void onClick(DialogInterface dialog, int whichButton) {
 
-                                    String value = inputText.getText().toString().trim();
+                                    String value = IOHelper.toBoardName(inputText.getText().toString());
+                    if (value.length() == 0)
+                        return;
 
-                                    if (value.indexOf(".xml") != -1)
-                                        value = value.replace(".xml", "");
-
-                                    if (value.indexOf(".json") != -1)
-                                        value = value.replace(".json", "");
-
-                                    File dirFile = new File(Environment.getExternalStorageDirectory()
-                                            .getAbsolutePath(), IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + value);
-                                    if (!dirFile.exists())
-                                        dirFile.mkdirs();
-
-                                    File file = new File(dirFile.toString(), value + ".json");
+                                    File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + value);
+                                    File file = new File(dirFile, value + ".json");
 
                                     if (file.exists()) {
                                         dialog.cancel();
@@ -1477,7 +1431,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
      * Please use no other methods.
      */
     private void saveBoard(String fileName) {
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
 
             boolean result;
 
@@ -1487,6 +1441,9 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                 result = mActiveConfig.save(mActualConfigName);
             else
                 result = mActiveConfig.save();
+
+            if (result && null == mActualConfigName)
+                mActualConfigName = "config";
 
             if (result == false) {
                 new AlertDialog.Builder(this)
@@ -1508,7 +1465,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
      */
     private void saveBoardAs() {
 
-        if (IOHelper.checkForRequiredPermissions(this)) {
+        if (IOHelper.isStorageAvailable()) {
 
             final AlertDialog.Builder alert = new AlertDialog.Builder(this);
 
@@ -1520,19 +1477,12 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             alert.setPositiveButton(getString(R.string.confirm), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface dialog, int whichButton) {
 
-                    String value = inputText.getText().toString().trim();
+                    String value = IOHelper.toBoardName(inputText.getText().toString());
+                    if (value.length() == 0)
+                        return;
 
-                    if (value.indexOf(".xml") != -1)
-                        value = value.replace(".xml", "");
-
-                    if (value.indexOf(".json") != -1)
-                        value = value.replace(".json", "");
-
-                    File dirFile = new File(Environment.getExternalStorageDirectory()
-                            .getAbsolutePath(), IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + value);
-                    if (!dirFile.exists())
-                        dirFile.mkdirs();
-                    File file = new File(dirFile.toString(), value + ".json");
+                    File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + value);
+                    File file = new File(dirFile, value + ".json");
 
                     if (file.exists()) {
                         dialog.cancel();
@@ -1545,6 +1495,13 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                                 .show();
 
                     } else {
+                        try {
+                            IOHelper.copyBoardMedia(new File(IOHelper.CONFIG_BASE_DIR), dirFile);
+                        } catch (IOException e) {
+                            Log.e(TAG, "Unable to copy the board files", e);
+                            Toast.makeText(IOBoardActivity.this, getString(R.string.xml_save_fail), Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         saveBoard(value);
                         mActualConfigName = value;
                     }
@@ -1562,9 +1519,8 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     }
 
     private void loadBoard() {
-        if (IOHelper.checkForRequiredPermissions(this)) {
-            File dirFile = new File(Environment.getExternalStorageDirectory()
-                    .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/boards");
+        if (IOHelper.isStorageAvailable()) {
+            File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/boards");
             if (!dirFile.exists())
                 dirFile.mkdirs();
 
@@ -1615,8 +1571,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     }
 
     private void migrateXML() {
-        File dirFile = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/boards");
+        File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/boards");
         if (!dirFile.exists())
             dirFile.mkdirs();
 
@@ -1664,8 +1619,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     }
 
     private void upgradeProjectStructure() {
-        final File dirFile = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/boards");
+        final File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/boards");
         if (!dirFile.exists())
             dirFile.mkdirs();
 
@@ -1740,20 +1694,15 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
     private void moveLevel(IOLevel level, File imageDir, File audioDir, File videoDir) {
 
-        final File mainCameraDir = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/camera");
+        final File mainCameraDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/camera");
 
-        final File mainGalleryDir = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/gallery");
+        final File mainGalleryDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/gallery");
 
-        final File mainPictoDir = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/pictograms");
+        final File mainPictoDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/pictograms");
 
-        final File mainRecordingsDir = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/recordings");
+        final File mainRecordingsDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/recordings");
 
-        final File mainVideoDir = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/video");
+        final File mainVideoDir = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/video");
 
 
         for (IOBoard levelBoard : level.getInnerBoards()) {
@@ -2103,9 +2052,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
     private void lockUI() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            if (IOHelper.canGoImmersive()) {
-                hideSystemUI();
-            }
+            hideSystemUI();
             mUILocked = true;
         }
     }
@@ -2120,8 +2067,6 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                         mUILocked = false;
                         showSystemUI();
                         mDecorView.invalidate();
-                        if (IOHelper.canGoImmersive() == false)
-                            openOptionsMenu();
                     }
                 })
                 .setNegativeButton(getResources().getString(R.string.cancel), new DialogInterface.OnClickListener() {
@@ -2265,59 +2210,6 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
         }
         return super.onKeyDown(keyCode, event);
-    }
-
-    /**
-     * Actually not more used.
-     * TODO: implement permissions callbacks for most sensible actions(eg. saving, loading...)
-     */
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String permissions[], int[] grantResults) {
-
-        if (IOHelper.hasAllPermissions(this))
-            this.init();
-        else {
-            new AlertDialog.Builder(IOBoardActivity.this)
-                    .setTitle(getResources().getString(R.string.warning))
-                    .setMessage(getString(R.string.permission_error))
-                    .setPositiveButton(getResources().getString(R.string.grant), new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            IOHelper.checkForRequiredPermissions(IOBoardActivity.this);
-                        }
-                    })
-                    .setNegativeButton(getString(R.string.exit), new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            finish();
-                        }
-                    })
-                    .setCancelable(false)
-                    .create()
-                    .show();
-
-        }
-
-/*
-        switch (requestCode) {
-
-            case IOHelper.IO_PERMISSIONS_READ_STORAGE_FOR_LOADING:
-                if (grantResults[0] == PackageManager.PERMISSION_GRANTED)
-                    loadBoard();
-                break;
-            case IOHelper.IO_PERMISSIONS_WRITE_STORAGE_FOR_SAVING:
-                if (grantResults[0] == PackageManager.PERMISSION_GRANTED)
-                    saveBoard(null);
-                break;
-            case IOHelper.IO_PERMISSIONS_WRITE_STORAGE_FOR_SAVINGAS:
-                if (grantResults[0] == PackageManager.PERMISSION_GRANTED)
-                    saveBoardAs();
-                break;
-
-            default:
-                break;
-        }
-*/
     }
 
     private void highlightButtonAtIndex(int index) {

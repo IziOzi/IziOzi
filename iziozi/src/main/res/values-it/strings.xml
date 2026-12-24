@@ -264,7 +264,10 @@
     <string name="export">Esporta</string>
     <string name="export_error">C\'è stato un errore imprevisto durante l\'esportazione della tavola!</string>
     <string name="export_share_msg">Invia tavola con:</string>
-    <string name="permission_error">L\'app non può funzionare correttamente se non garantisci tutti i permessi.</string>
     <string name="grant">Garantisci</string>
 
+
+    <string name="application_unavailable">Impossibile aprire questa applicazione.</string>
+    <string name="import_error">Il file non è una tabella IziOzi o non può essere letto.</string>
+    <string name="audio_record_error">Impossibile registrare: controlla il permesso del microfono.</string>
 </resources>

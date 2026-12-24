@@ -58,7 +58,10 @@
     <string name="export">Export</string>
     <string name="export_error">An unexpected error has occurred during the board export!</string>
     <string name="export_share_msg">Share board using:</string>
-    <string name="permission_error">The application can\'t run properly if you don\'t grant all the permissions.</string>
     <string name="grant">Grant</string>
 
+
+    <string name="application_unavailable">Impossible d\'ouvrir cette application.</string>
+    <string name="import_error">Ce fichier n\'est pas un tableau IziOzi ou il est illisible.</string>
+    <string name="audio_record_error">Enregistrement impossible : vérifiez l\'autorisation du micro.</string>
 </resources>

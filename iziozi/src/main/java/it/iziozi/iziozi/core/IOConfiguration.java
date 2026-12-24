@@ -21,9 +21,9 @@
 
 package it.iziozi.iziozi.core;
 
+import java.lang.reflect.Modifier;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Environment;
 import android.util.Log;
 
 import com.google.gson.Gson;
@@ -139,28 +139,43 @@ public class IOConfiguration {
         if (fileName == null)
             fileName = "config";
 
-        File dirFile = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/boards/" + fileName);
+        File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/boards/" + fileName);
         if (!dirFile.exists())
             dirFile.mkdirs();
 
         final GsonBuilder builder = new GsonBuilder()
+                // The display options are static fields, which Gson skips by default
+                .excludeFieldsWithModifiers(Modifier.TRANSIENT)
                 .excludeFieldsWithoutExposeAnnotation()
                 .setPrettyPrinting();
 
         final Gson gson = builder.create();
         String jsonString = gson.toJson(this);
 
+        // Write to a temporary file first: an interrupted save must not damage the board
+        File jsonFile = new File(dirFile, fileName + ".json");
+        File partial = new File(dirFile, fileName + ".json.part");
         try {
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(new File(dirFile.toString(), fileName + ".json")), Charset.forName("UTF-8").newEncoder());
-            outputStreamWriter.write(jsonString);
-            outputStreamWriter.close();
+            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(new FileOutputStream(partial), Charset.forName("UTF-8").newEncoder());
+            try {
+                outputStreamWriter.write(jsonString);
+            } finally {
+                outputStreamWriter.close();
+            }
+            if (!partial.renameTo(jsonFile))
+                throw new IOException("Unable to replace " + jsonFile);
         }
         catch (IOException e) {
             Log.e("Exception", "File write failed: " + e.toString());
+            partial.delete();
+            return false;
         }
 
-        IOHelper.CONFIG_BASE_DIR = Environment.getExternalStorageDirectory() + File.separator +  IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + fileName.replace(".json", "");
+        IOApplication.CONTEXT.getSharedPreferences(IOApplication.APPLICATION_NAME, Context.MODE_PRIVATE).edit()
+                .putString(IOGlobalConfiguration.IO_LAST_BOARD_USED, fileName + ".xml")
+                .apply();
+
+        IOHelper.CONFIG_BASE_DIR = dirFile.getAbsolutePath();
 
         return true;
     }
@@ -173,8 +188,7 @@ public class IOConfiguration {
 
     public static IOConfiguration getSavedConfiguration(String fileName) {
 
-        File dirFile = new File(Environment.getExternalStorageDirectory()
-                .getAbsolutePath(), IOApplication.APPLICATION_NAME + "/boards");
+        File dirFile = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/boards");
         if (!dirFile.exists())
             dirFile.mkdirs();
 
@@ -183,8 +197,9 @@ public class IOConfiguration {
             fileName = preferences.getString(IOGlobalConfiguration.IO_LAST_BOARD_USED, "config.xml");
         }
 
-        File file = new File(dirFile.toString(), fileName);
-        File jsonFile = new File(dirFile.toString(), fileName.replace(".xml", ".json").replace(".json", "") + File.separator + fileName.replace("xml", "json"));
+        String boardName = fileName.replaceFirst("\\.(xml|json)$", "");
+        File file = new File(dirFile, boardName + ".xml");
+        File jsonFile = new File(new File(dirFile, boardName), boardName + ".json");
 
         IOConfiguration config = null;
 
@@ -218,7 +233,10 @@ public class IOConfiguration {
             Log.d("DEBUG", "loaded JSON string: " + jsonString.length());
 
 
-            final GsonBuilder builder = new GsonBuilder().excludeFieldsWithoutExposeAnnotation();
+            final GsonBuilder builder = new GsonBuilder()
+                    // The display options are static fields, which Gson skips by default
+                    .excludeFieldsWithModifiers(Modifier.TRANSIENT)
+                    .excludeFieldsWithoutExposeAnnotation();
             final Gson gson = builder.create();
 
             try{
@@ -234,7 +252,7 @@ public class IOConfiguration {
                 Log.w("DEBUG", "error loading configuration from JSON");
             }
 
-            IOHelper.CONFIG_BASE_DIR = Environment.getExternalStorageDirectory() + File.separator +  IOApplication.APPLICATION_NAME + File.separator + "boards" + File.separator + jsonFile.getName().replace(".json", "");
+            IOHelper.CONFIG_BASE_DIR = jsonFile.getParentFile().getAbsolutePath();
 
         }else{
             Serializer serializer = new Persister();

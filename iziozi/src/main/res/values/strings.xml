@@ -274,6 +274,9 @@
     <string name="export_error">An unexpected error has occurred during the board export!</string>
     <string name="export_share_msg">Share board using:</string>
 
-    <string name="permission_error">The application can\'t run properly if you don\'t grant all the permissions.</string>
     <string name="grant">Grant</string>
+
+    <string name="application_unavailable">This application can\'t be opened.</string>
+    <string name="import_error">This file is not an IziOzi board or it can\'t be read.</string>
+    <string name="audio_record_error">Unable to record: check the microphone permission.</string>
 </resources>

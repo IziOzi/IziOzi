@@ -21,6 +21,9 @@
 
 package it.iziozi.iziozi.gui;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.signature.ObjectKey;
+import it.iziozi.iziozi.core.IOPictogramClient;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -32,9 +35,8 @@ import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Vibrator;
-import android.support.v4.app.Fragment;
+import androidx.fragment.app.Fragment;
 import android.util.Log;
 import android.view.DragEvent;
 import android.view.Gravity;
@@ -47,11 +49,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.loopj.android.http.AsyncHttpClient;
-import com.loopj.android.http.FileAsyncHttpResponseHandler;
-import com.nostra13.universalimageloader.core.ImageLoader;
 
-import org.apache.http.Header;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -86,8 +84,6 @@ public class IOBoardFragment extends Fragment implements View.OnDragListener, Vi
 
     private Integer mBoardLevel = 0;
     private int mBoardIndex = 0;
-
-    private ImageLoader imageLoader = ImageLoader.getInstance();
 
     private int xPos, yPos;
 
@@ -283,6 +279,14 @@ public class IOBoardFragment extends Fragment implements View.OnDragListener, Vi
         this.mBoardIndex = mBoardIndex;
     }
 
+    private void showImage(File imageFile, IOSpeakableImageButton button) {
+        Glide.with(this)
+                .load(imageFile)
+                .signature(new ObjectKey(imageFile.lastModified()))
+                .fitCenter()
+                .into(button);
+    }
+
     private View buildView(boolean editMode) {
 
         if(mBoard != null) {
@@ -362,61 +366,33 @@ public class IOBoardFragment extends Fragment implements View.OnDragListener, Vi
 
                     if (imgButton.getmImageFile() != null && imgButton.getmImageFile().length() > 0) {
 
-                        if (!new File(imgButton.getmImageFile()).exists()) {
-                            if (mAlertDialog == null || !mAlertDialog.isShowing()) {
-                                mAlertDialog = new AlertDialog.Builder(getActivity())
-                                        .setCancelable(true)
-                                        .setTitle(getString(R.string.image_missing))
-                                        .setMessage(getString(R.string.image_missing_text))
-                                        .setNegativeButton(getString(R.string.continue_string), null)
-                                        .create();
-                                mAlertDialog.show();
-                            }
+                        final File imageFile = new File(imgButton.getmImageFile());
 
-                            //download image
-                            if (isExternalStorageReadable() && IOHelper.checkForRequiredPermissions(getActivity())) {
-
-                                File imagesFolder = new File(IOHelper.CONFIG_BASE_DIR + File.separator + "images");
-
-                                if (isExternalStorageWritable()) {
-
-                                    imagesFolder.mkdirs();
-
-                                    //download it
-
-                                    AsyncHttpClient client = new AsyncHttpClient();
-                                    client.get(imgButton.getmUrl(), new FileAsyncHttpResponseHandler(new File(imgButton.getmImageFile())) {
-                                        @Override
-                                        public void onFailure(int statusCode, Header[] headers, Throwable throwable, File file) {
-
-                                            // FIX #286
-                                            if( isAdded() )
-                                                Toast.makeText(getContext(), getString(R.string.download_error) + file.toString(), Toast.LENGTH_LONG).show();
-                                        }
-
-
-                                        @Override
-                                        public void onSuccess(int statusCode, Header[] headers, File downloadedFile) {
-
-
-                                            if (new File(imgButton.getmImageFile()).exists()) {
-                                                imgButton.setImageBitmap(BitmapFactory.decodeFile(imgButton.getmImageFile()));
-                                            } else {
-                                                Toast.makeText(getContext(), getString(R.string.image_save_error), Toast.LENGTH_SHORT).show();
-                                            }
-                                        }
-                                    });
-                                } else {
-
-                                    Toast.makeText(getContext(), getString(R.string.image_save_error), Toast.LENGTH_SHORT).show();
+                        if (imageFile.exists()) {
+                            showImage(imageFile, imgButton);
+                        } else if (imgButton.getmUrl() != null && imgButton.getmUrl().startsWith("https://")) {
+                            IOPictogramClient.download(imgButton.getmUrl(), imageFile, new IOPictogramClient.Callback<File>() {
+                                @Override
+                                public void onSuccess(File downloadedFile) {
+                                    // FIX #286
+                                    if (isAdded())
+                                        showImage(downloadedFile, imgButton);
                                 }
-                            } else {
-                                Toast.makeText(getContext(), getString(R.string.image_save_error), Toast.LENGTH_SHORT).show();
-                            }
 
-                        } else {
-
-                            imageLoader.displayImage("file://" + imgButton.getmImageFile(), imgButton);
+                                @Override
+                                public void onFailure(Exception error) {
+                                    if (isAdded())
+                                        Toast.makeText(getContext(), getString(R.string.download_error), Toast.LENGTH_LONG).show();
+                                }
+                            });
+                        } else if (mAlertDialog == null || !mAlertDialog.isShowing()) {
+                            mAlertDialog = new AlertDialog.Builder(getActivity())
+                                    .setCancelable(true)
+                                    .setTitle(getString(R.string.image_missing))
+                                    .setMessage(getString(R.string.image_missing_text))
+                                    .setNegativeButton(getString(R.string.continue_string), null)
+                                    .create();
+                            mAlertDialog.show();
                         }
                     }else if(imgButton.getIntentName() != null && imgButton.getIntentName().length() > 0)
                     {
@@ -465,42 +441,6 @@ public class IOBoardFragment extends Fragment implements View.OnDragListener, Vi
         return null;
     }
 
-    /* Checks if external storage is available for read and write */
-    public boolean isExternalStorageWritable() {
-        if(IOHelper.checkForRequiredPermissions(getActivity())) {
-            String state = Environment.getExternalStorageState();
-            if (Environment.MEDIA_MOUNTED.equals(state)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /* Checks if external storage is available to at least read */
-    public boolean isExternalStorageReadable() {
-        if(IOHelper.checkForRequiredPermissions(getActivity())) {
-            String state = Environment.getExternalStorageState();
-            if (Environment.MEDIA_MOUNTED.equals(state) ||
-                    Environment.MEDIA_MOUNTED_READ_ONLY.equals(state)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    }
-
-    /*
-    private Context getContext()
-    {
-        if(isAdded())
-            return getActivity();
-        return IOApplication.CONTEXT;
-    }
-*/
 
     private static class PictogramDragShadow extends View.DragShadowBuilder {
 

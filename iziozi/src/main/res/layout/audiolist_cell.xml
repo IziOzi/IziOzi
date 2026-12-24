@@ -25,8 +25,7 @@
     android:layout_width="match_parent" android:layout_height="80dp"
     android:background="@android:color/white"
     >
-    <IconTextView
-        android:text="{fa-microphone}"
+    <TextView
         android:layout_width="wrap_content"
         android:layout_height="fill_parent"
         android:gravity="center"
@@ -78,8 +77,7 @@
         android:id="@+id/mainLayoutNavigationContainer">
 
 
-        <IconButton
-            android:text="{fa-play}"
+        <Button
             android:focusable="false"
             android:focusableInTouchMode="false"
             android:layout_width="50dp"
@@ -87,8 +85,7 @@
             android:id="@+id/audiolistPlayButton"
             android:background="@null" />
 
-        <IconButton
-            android:text="{fa-pencil}"
+        <Button
             android:focusable="false"
             android:focusableInTouchMode="false"
             android:layout_width="50dp"
@@ -96,8 +93,7 @@
             android:id="@+id/audiolistEditButton"
             android:background="@null" />
 
-        <IconButton
-            android:text="{fa-trash-o}"
+        <Button
             android:focusable="false"
             android:focusableInTouchMode="false"
             android:layout_width="50dp"

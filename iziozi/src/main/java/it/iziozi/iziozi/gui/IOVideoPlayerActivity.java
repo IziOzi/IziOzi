@@ -22,16 +22,15 @@
 package it.iziozi.iziozi.gui;
 
 import android.os.Bundle;
-import android.support.v7.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.VideoView;
 
-import com.joanzapata.android.iconify.Iconify;
+import it.iziozi.iziozi.gui.components.IOIcons;
 
 import it.iziozi.iziozi.R;
-import it.iziozi.iziozi.helpers.IOHelper;
 
 public class IOVideoPlayerActivity extends AppCompatActivity {
 
@@ -42,9 +41,6 @@ public class IOVideoPlayerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_iovideo_player);
-
-        if( ! IOHelper.checkForRequiredPermissions(this) )
-            finish();
 
         lockUI();
 
@@ -60,7 +56,7 @@ public class IOVideoPlayerActivity extends AppCompatActivity {
 
         mVideoView = (VideoView) findViewById(R.id.videoView);
 
-        Iconify.setIcon(closeText, Iconify.IconValue.fa_times_circle_o);
+        IOIcons.setIcon(closeText, IOIcons.TIMES_CIRCLE_O);
 
         Bundle extras = getIntent().getExtras();
 
@@ -93,8 +89,7 @@ public class IOVideoPlayerActivity extends AppCompatActivity {
 
 
     private void lockUI() {
-        if (IOHelper.canGoImmersive())
-            hideSystemUI();
+        hideSystemUI();
 
     }
 
@@ -107,10 +102,5 @@ public class IOVideoPlayerActivity extends AppCompatActivity {
                         | View.SYSTEM_UI_FLAG_FULLSCREEN // hide status bar
                         | View.SYSTEM_UI_FLAG_IMMERSIVE
         );
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 }

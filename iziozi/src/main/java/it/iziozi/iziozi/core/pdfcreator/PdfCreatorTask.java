@@ -1,19 +1,14 @@
 package it.iziozi.iziozi.core.pdfcreator;
 
-import android.annotation.TargetApi;
+import com.bumptech.glide.Glide;
+import android.graphics.RectF;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.pdf.PdfDocument;
 import android.os.AsyncTask;
-import android.os.Build;
-import android.os.Environment;
 import android.util.Log;
 import android.widget.Toast;
 
-import com.nostra13.universalimageloader.core.DisplayImageOptions;
-import com.nostra13.universalimageloader.core.ImageLoader;
-import com.nostra13.universalimageloader.core.assist.ImageScaleType;
-import com.nostra13.universalimageloader.core.assist.ImageSize;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -46,11 +41,8 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
 
     IOHelper.Orientation orientation;
 
-    private ImageLoader imageLoader = ImageLoader.getInstance();
-
     PdfDocument document;
 
-    @TargetApi(Build.VERSION_CODES.KITKAT)
     public PdfCreatorTask(Context context, IOHelper.Orientation orientation) {
         this.context = context;
         pageNum = 0;
@@ -65,7 +57,6 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
 
 
     @Override
-    @TargetApi(Build.VERSION_CODES.KITKAT)
     protected Integer doInBackground(IOLevel... level) {
 
         for (int i = 0; i < level[0].getInnerBoards().size(); i++) {
@@ -77,7 +68,9 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
         File file;
 
         try {
-            file = new File(Environment.getExternalStorageDirectory() + "/" + IOApplication.APPLICATION_FOLDER, PDF_NAME);
+            File folder = new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/exports");
+            folder.mkdirs();
+            file = new File(folder, PDF_NAME);
             os = new BufferedOutputStream(new FileOutputStream(file));
             document.writeTo(os);
             os.close();
@@ -97,10 +90,11 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
             Toast.makeText(context, context.getString(R.string.pdf_create_error), Toast.LENGTH_LONG)
                     .show();
         }
-        else Toast.makeText(context, context.getString(R.string.pdf_created), Toast.LENGTH_LONG).show();
+        else
+            IOHelper.shareFile(context, new File(IOHelper.getStorageRoot(), IOApplication.APPLICATION_NAME + "/exports/" + PDF_NAME),
+                    "application/pdf", context.getString(R.string.pdf_created));
     }
 
-    @TargetApi(Build.VERSION_CODES.KITKAT)
     private PdfDocument.Page initNewPdfPage() {
         PdfDocument.PageInfo pageInfo;
 
@@ -114,6 +108,10 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
         return document.startPage(pageInfo);
     }
 
+    private static boolean hasImage(IOSpeakableImageButton button) {
+        return button.getmImageFile() != null && button.getmImageFile().length() > 0;
+    }
+
     private void dfs(IOBoard board) {
         // first check if they are all empty pictograms on a board and short circuit
         boolean foundImg = false;
@@ -122,9 +120,11 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
 
             for (int j = 0; j < board.getCols(); j++) {
                 int index = i * board.getCols() + j;
+                // The empty cells of a board that was never opened are not listed
+                if (index >= board.getButtons().size()) break;
 
                 IOSpeakableImageButton img = board.getButtons().get(index);
-                if (!img.getmImageFile().equals("")) {
+                if (hasImage(img)) {
                     foundImg = true;
                     break;
                 }
@@ -151,7 +151,6 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.KITKAT)
     private void createPdfPage(IOBoard board, PdfDocument.Page page) {
         int pageWidth = page.getInfo().getPageWidth();
         int pageHeight = page.getInfo().getPageHeight();
@@ -169,23 +168,32 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
 
             for (int j=0; j < board.getCols(); j++) {
                 int index = i * board.getCols() + j;
+                if (index >= board.getButtons().size()) break;
                 IOSpeakableImageButton btn = board.getButtons().get(index);
 
-                ImageSize size = new ImageSize(picSize, picSize);
                 Bitmap b = null;
 
-                if (!btn.getmImageFile().equals("")) {
-                    DisplayImageOptions imgOpts = new DisplayImageOptions.Builder()
-                            .imageScaleType(ImageScaleType.EXACTLY)
-                            .build();
-
-                    b = imageLoader.loadImageSync("file://" + btn.getmImageFile(), size, imgOpts);
+                if (hasImage(btn)) {
+                    try {
+                        b = Glide.with(context.getApplicationContext()).asBitmap()
+                                .load(new File(btn.getmImageFile()))
+                                .submit(picSize, picSize)
+                                .get();
+                    } catch (Exception e) {
+                        Log.w(TAG, "Image skipped: " + btn.getmImageFile(), e);
+                    }
                 }
 
                 if (b != null) {
                     int left = (marginLeft * (j+1)) + (picSize * j);
 
-                    page.getCanvas().drawBitmap(b, left, top, null);
+                    // Keep the proportions and centre the image in its cell
+                    float scale = Math.min(picSize / (float) b.getWidth(), picSize / (float) b.getHeight());
+                    float width = b.getWidth() * scale;
+                    float height = b.getHeight() * scale;
+                    float x = left + (picSize - width) / 2;
+                    float y = top + (picSize - height) / 2;
+                    page.getCanvas().drawBitmap(b, null, new RectF(x, y, x + width, y + height), null);
                 }
             }
         }
