@@ -24,13 +24,12 @@ package it.iziozi.iziozi.gui;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import android.view.MenuItem;
 import android.view.View;
 
 import it.iziozi.iziozi.R;
 
-public class IOAboutActivity extends AppCompatActivity {
+public class IOAboutActivity extends IOActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

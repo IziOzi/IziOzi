@@ -1,6 +1,7 @@
 package it.iziozi.iziozi.gui;
 
 import java.util.List;
+import it.iziozi.iziozi.core.IOLanguage;
 import it.iziozi.iziozi.core.IOPictogramClient;
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -9,7 +10,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
-import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.Menu;
@@ -30,14 +30,13 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Locale;
 
 import it.iziozi.iziozi.R;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
 import it.iziozi.iziozi.helpers.IOHelper;
 
 
-public class SpeechBoardActivity extends AppCompatActivity implements View.OnClickListener {
+public class SpeechBoardActivity extends IOActivity implements View.OnClickListener {
 
 
     public static final int SPEECH_REMOTE_SEARCH_CODE = 1;
@@ -164,11 +163,7 @@ public class SpeechBoardActivity extends AppCompatActivity implements View.OnCli
                 getCheckedEditTextInput(layoutWords, wordsFromUser);
 
                 // start the speech again
-                Intent recordAudio = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                recordAudio.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                recordAudio.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().getLanguage());
-
-                startActivityForResult(recordAudio, SPEECH_REQUEST_CODE);
+                startActivityForResult(IOLanguage.createDictationIntent(this), SPEECH_REQUEST_CODE);
                 layoutWords.removeAllViews();
                 break;
 
@@ -401,7 +396,7 @@ public class SpeechBoardActivity extends AppCompatActivity implements View.OnCli
             tvDownloadInfo.setText(getString(R.string.downloading) + currentDownloadNum
                     + "/" + totalToDownload);
 
-            IOPictogramClient.search(query, Locale.getDefault().getLanguage(), new IOPictogramClient.Callback<List<IOPictogram>>() {
+            IOPictogramClient.search(query, IOLanguage.getLocale(this), new IOPictogramClient.Callback<List<IOPictogram>>() {
                 @Override
                 public void onSuccess(List<IOPictogram> pictograms) {
                     if (isDestroyed())

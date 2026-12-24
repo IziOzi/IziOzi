@@ -27,10 +27,14 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Looper;
+import android.speech.RecognizerIntent;
+import android.view.View;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.Before;
@@ -40,11 +44,13 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
 
 import it.iziozi.iziozi.R;
+import it.iziozi.iziozi.core.IOLanguage;
 import it.iziozi.iziozi.helpers.IOHelper;
 
 @RunWith(RobolectricTestRunner.class)
@@ -87,5 +93,70 @@ public class IOBoardActivityTest {
         assertTrue(new File(board, "casa.json").isFile());
         assertTrue(new File(boards, "casa_2/casa_2.json").isFile());
         assertEquals("png", FileUtils.readFileToString(new File(boards, "casa_2/images/a.png"), "UTF-8"));
+    }
+
+    @Test
+    public void lockedBoardIsLeftOnlyThroughTheUnlockQuestion() {
+        IOBoardActivity activity = Robolectric.buildActivity(IOBoardActivity.class).setup().get();
+
+        shadowOf(activity).clickMenuItem(R.id.action_lock);
+        assertFalse(activity.getSupportActionBar().isShowing());
+
+        activity.onBackPressed();
+        AlertDialog question = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(question.isShowing());
+        assertFalse(activity.isFinishing());
+
+        question.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertFalse(activity.getSupportActionBar().isShowing());
+
+        activity.onBackPressed();
+        question = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(question.isShowing());
+        question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(activity.getSupportActionBar().isShowing());
+
+        activity.onBackPressed();
+        assertTrue(activity.isFinishing());
+    }
+
+    @Test
+    @Config(sdk = {23, 36}, qualifiers = "en-rUS-w360dp-h760dp-xxhdpi")
+    public void scanModeLeavesTheBoardOnAPhoneScreen() {
+        IOBoardActivity activity = Robolectric.buildActivity(IOBoardActivity.class).setup().get();
+        View board = activity.findViewById(R.id.mainLayoutTableContainer);
+        View root = activity.findViewById(R.id.rootContainer);
+
+        shadowOf(activity).clickMenuItem(R.id.scanMode);
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertTrue(root.getWidth() > 0);
+        assertEquals(root.getWidth(), board.getWidth());
+    }
+
+    @Test
+    @Config(sdk = {23, 36}, qualifiers = "en-rUS")
+    public void languageOfTheApplicationWinsOverTheOneOfTheDevice() {
+        IOLanguage.setSelection(mApplication, 0);
+
+        IOBoardActivity activity = Robolectric.buildActivity(IOBoardActivity.class).setup().get();
+        assertEquals("Impostazioni", activity.getString(R.string.settings));
+
+        RuntimeEnvironment.setQualifiers("+land");
+        activity.onConfigurationChanged(RuntimeEnvironment.getApplication().getResources().getConfiguration());
+        assertEquals("Impostazioni", activity.getString(R.string.settings));
+        assertEquals("it", IOLanguage.getLocale(activity).getLanguage());
+        assertEquals("it-IT", IOLanguage.createDictationIntent(activity).getStringExtra(RecognizerIntent.EXTRA_LANGUAGE));
+    }
+
+    @Test
+    @Config(sdk = {23, 36}, qualifiers = "es-rMX")
+    public void languageFollowsTheDeviceUntilChosen() {
+        assertEquals("es-MX", IOLanguage.getLocale(mApplication).toLanguageTag());
+
+        RuntimeEnvironment.setQualifiers("ja-rJP");
+        assertEquals("en-US", IOLanguage.getLocale(mApplication).toLanguageTag());
     }
 }

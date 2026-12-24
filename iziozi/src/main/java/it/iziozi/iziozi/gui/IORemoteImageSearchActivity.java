@@ -22,6 +22,7 @@
 package it.iziozi.iziozi.gui;
 
 import com.bumptech.glide.Glide;
+import it.iziozi.iziozi.core.IOLanguage;
 import it.iziozi.iziozi.core.IOPictogramClient;
 import android.app.Activity;
 import android.app.ProgressDialog;
@@ -30,7 +31,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -48,13 +48,12 @@ import android.widget.Toast;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import it.iziozi.iziozi.R;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
 import it.iziozi.iziozi.helpers.IOHelper;
 
-public class IORemoteImageSearchActivity extends AppCompatActivity {
+public class IORemoteImageSearchActivity extends IOActivity {
 
     private GridView mGridView;
     private List<IOPictogram> mPictograms;
@@ -165,7 +164,7 @@ public class IORemoteImageSearchActivity extends AppCompatActivity {
             mRingProgressDialog.dismiss();
         mRingProgressDialog = ProgressDialog.show(this, getString(R.string.please_wait), getString(R.string.search_in_progress), true);
 
-        IOPictogramClient.search(queryString, Locale.getDefault().getLanguage(), new IOPictogramClient.Callback<List<IOPictogram>>() {
+        IOPictogramClient.search(queryString, IOLanguage.getLocale(this), new IOPictogramClient.Callback<List<IOPictogram>>() {
             @Override
             public void onSuccess(List<IOPictogram> pictograms) {
                 if (isDestroyed())

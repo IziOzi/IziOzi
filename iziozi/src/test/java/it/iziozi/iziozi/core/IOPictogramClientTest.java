@@ -29,6 +29,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.util.List;
+import java.util.Locale;
 
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
 
@@ -39,7 +40,7 @@ public class IOPictogramClientTest {
     @Test
     public void readsTheArasaacResponse() throws Exception {
         List<IOPictogram> pictograms = IOPictogramClient.parse("[{\"_id\":5989,\"keywords\":["
-                + "{\"type\":2,\"keyword\":\"edificio\"},{\"type\":2,\"keyword\":\"casa\"}]},{\"_id\":7}]", "Casa");
+                + "{\"type\":2,\"keyword\":\"edificio\"},{\"type\":2,\"keyword\":\"casa\"}]},{\"_id\":7}]", "Casa", Locale.ITALY);
 
         assertEquals(2, pictograms.size());
         assertEquals(Integer.valueOf(5989), pictograms.get(0).getId());
@@ -47,5 +48,26 @@ public class IOPictogramClientTest {
         assertEquals("https://static.arasaac.org/pictograms/5989/5989_500.png", pictograms.get(0).getUrl());
         assertEquals("arasaac_5989.png", pictograms.get(0).getFilePath());
         assertEquals("Casa", pictograms.get(1).getDescription());
+    }
+
+    @Test
+    public void searchesTheMeaningfulPartOfWordsWithAnApostrophe() {
+        assertEquals("I not hungry", IOPictogramClient.expandApostrophes("I'm not hungry", Locale.US));
+        assertEquals("not", IOPictogramClient.expandApostrophes("don't", Locale.US));
+        assertEquals("acqua", IOPictogramClient.expandApostrophes("l'acqua", Locale.ITALY));
+        assertEquals("bottiglia acqua", IOPictogramClient.expandApostrophes("bottiglia d'acqua", Locale.ITALY));
+        assertEquals("po", IOPictogramClient.expandApostrophes("po'", Locale.ITALY));
+        assertEquals("eau", IOPictogramClient.expandApostrophes("l'eau", Locale.FRANCE));
+        assertEquals("casa", IOPictogramClient.expandApostrophes("casa", Locale.ITALY));
+    }
+
+    @Test
+    public void pictogramsOfTheSearchedWordComeFirst() throws Exception {
+        List<IOPictogram> pictograms = IOPictogramClient.parse("[{\"_id\":1,\"keywords\":[{\"keyword\":\"I need help\"}]},"
+                + "{\"_id\":2,\"keywords\":[{\"keyword\":\"I\"}]},{\"_id\":3,\"keywords\":[{\"keyword\":\"me\"},{\"keyword\":\"i\"}]}]", "I", Locale.US);
+
+        assertEquals(Integer.valueOf(2), pictograms.get(0).getId());
+        assertEquals(Integer.valueOf(3), pictograms.get(1).getId());
+        assertEquals(Integer.valueOf(1), pictograms.get(2).getId());
     }
 }

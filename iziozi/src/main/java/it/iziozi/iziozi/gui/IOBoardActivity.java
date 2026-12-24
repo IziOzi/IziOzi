@@ -22,7 +22,6 @@
 package it.iziozi.iziozi.gui;
 
 import android.content.ActivityNotFoundException;
-import android.content.res.Resources;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -34,7 +33,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.os.Handler;
@@ -42,7 +40,6 @@ import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
-import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -84,6 +81,7 @@ import it.iziozi.iziozi.core.IOApplication;
 import it.iziozi.iziozi.core.IOBoard;
 import it.iziozi.iziozi.core.IOConfiguration;
 import it.iziozi.iziozi.core.IOGlobalConfiguration;
+import it.iziozi.iziozi.core.IOLanguage;
 import it.iziozi.iziozi.core.IOLevel;
 import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
@@ -92,7 +90,7 @@ import it.iziozi.iziozi.gui.tutorial.FragmentTutorialPage;
 import it.iziozi.iziozi.gui.tutorial.FragmentTutorialViewPager;
 import it.iziozi.iziozi.helpers.IOHelper;
 
-public class IOBoardActivity extends AppCompatActivity implements IOBoardFragment.OnBoardFragmentInteractionListener,
+public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoardFragmentInteractionListener,
         IOPaginatedBoardFragment.OnFragmentInteractionListener, FragmentTutorialPage.OnTutorialFinishedListener {
 
     private static final String TAG = "IOBoardActivity";
@@ -178,16 +176,13 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     public static final String BUTTON_INTENT_NAME = "button_intent_name";
     public static final String BUTTON_INTENT_PACKAGENAME = "button_intent_packagename";
 
-    private String[] languageCode = {"it", "en", "es", "fr", "de"};
 
     private static final int SPEECH_RECOGNIZER_CODE = 2;
     private static final int REMOTE_IMAGE_SEARCH_CODE = 3;
 
     private boolean showTutorial;
-    private static boolean hasLanguageChanged;
 
     private int newRows, newCols;
-    private int langSelection;
 
     private RelativeLayout mainNavContainer;
 
@@ -237,9 +232,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         }
 
         SharedPreferences prefs = getSharedPreferences("tutorial", Context.MODE_PRIVATE);
-        SharedPreferences langPrefs = getSharedPreferences("lang", Context.MODE_PRIVATE);
 
-        langSelection = langPrefs.getInt("lang", defaultLanguageIndex());
         showTutorial = prefs.getBoolean("showTutorial", true);
 
         mActualLevel = mActiveConfig.getLevel();
@@ -250,9 +243,6 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         if (showTutorial) {
             showTutorial();
         } else {
-            if (!hasLanguageChanged) {
-            }/*lockUI();*/ else hasLanguageChanged = false;
-
             fm.beginTransaction()
                     .replace(mFrameLayout.getId(), IOPaginatedBoardFragment.newInstance(mActualLevel))
                     .commit();
@@ -260,8 +250,6 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         }
         setupNavButtons();
         setupSideNavButtons();
-
-        setLocale(langSelection);
 
         /*
         * Neurosky Mindwave support
@@ -278,12 +266,10 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             @Override
             public void onInit(int status) {
                 if (status == TextToSpeech.SUCCESS) {
-                    Locale locale = Locale.getDefault();
-                    if (null == locale)
-                        locale = Locale.ITALIAN;
+                    Locale locale = IOLanguage.getLocale(IOBoardActivity.this);
 
                     if (tts.isLanguageAvailable(locale) >= 0)
-                        tts.setLanguage(Locale.getDefault());
+                        tts.setLanguage(locale);
                     else
                         tts.setLanguage(Locale.ENGLISH);
 
@@ -304,7 +290,8 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                         // LOW_PROFILE, HIDE_NAVIGATION, or FULLSCREEN flags are set.
                         if (visibility == View.VISIBLE && IOBoardActivity.this.mUnlockAlert == null) {
                             // TODO: The system bars are visible.
-                            if (mUILocked && !IOGlobalConfiguration.isEditing)
+                            // Without the focus, they are visible because of another window
+                            if (mUILocked && !IOGlobalConfiguration.isEditing && hasWindowFocus())
                                 showUnlockAlert();
 
                         } else {
@@ -355,6 +342,25 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                 .commit();
     }
 
+    /**
+     * On small screens the arrows get narrower, so that most of the width is for the board.
+     */
+    private int sideArrowWidth(Configuration configuration) {
+        int available = Math.round(configuration.screenWidthDp * getResources().getDisplayMetrics().density);
+        return Math.min(getResources().getDimensionPixelSize(R.dimen.nav_buttons_size), available * 18 / 100);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+
+        for (View arrow : new View[]{mLeftSideArrowButton, mRightSideArrowButton}) {
+            ViewGroup.LayoutParams params = arrow.getLayoutParams();
+            params.width = sideArrowWidth(newConfig);
+            arrow.setLayoutParams(params);
+        }
+    }
+
     private void showSideNavButtons() {
         mLeftSideArrowButton.setVisibility(View.VISIBLE);
         mRightSideArrowButton.setVisibility(View.VISIBLE);
@@ -363,6 +369,15 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     private void hideSideNavButtons() {
         mLeftSideArrowButton.setVisibility(View.GONE);
         mRightSideArrowButton.setVisibility(View.GONE);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+
+        // Dialogs, notifications and other applications bring the system bars back
+        if (hasFocus && mUILocked && mUnlockAlert == null)
+            hideSystemUI();
     }
 
     @Override
@@ -377,10 +392,10 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         IOSpeakableImageButton leftArrow = new IOSpeakableImageButton(this);
         IOSpeakableImageButton rightArrow = new IOSpeakableImageButton(this);
 
-        int size = (int) (getResources().getDimension(R.dimen.nav_buttons_size) * getResources().getDisplayMetrics().densityDpi / 160);
+        int size = sideArrowWidth(getResources().getConfiguration());
 
-        leftArrow.setLayoutParams(new ViewGroup.LayoutParams(size, ViewGroup.LayoutParams.MATCH_PARENT));
-        rightArrow.setLayoutParams(new ViewGroup.LayoutParams(size, ViewGroup.LayoutParams.MATCH_PARENT));
+        leftArrow.setLayoutParams(new LinearLayout.LayoutParams(size, ViewGroup.LayoutParams.MATCH_PARENT));
+        rightArrow.setLayoutParams(new LinearLayout.LayoutParams(size, ViewGroup.LayoutParams.MATCH_PARENT));
 
         leftArrow.setImageDrawable(getResources().getDrawable(R.drawable.freccia_sx));
         rightArrow.setImageDrawable(getResources().getDrawable(R.drawable.freccia_dx));
@@ -711,6 +726,11 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
                 getSupportFragmentManager().popBackStackImmediate();
                 refreshView();
+                return;
+            }
+
+            if (mUILocked) {
+                showUnlockAlert();
                 return;
             }
 
@@ -1097,10 +1117,11 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
                 final Spinner spinnerLang = (Spinner) layoutView.findViewById(R.id.spinner_lang);
 
-                final ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(getApplicationContext(),
+                final ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(this,
                         R.array.languages_array, R.layout.spinner_textview);
                 spinnerAdapter.setDropDownViewResource(R.layout.spinner_textview);
                 spinnerLang.setAdapter(spinnerAdapter);
+                final int langSelection = IOLanguage.getSelection(this);
                 spinnerLang.setSelection(langSelection);
 
                 final CheckBox labelsCheckbox = (CheckBox) layoutView.findViewById(R.id.label_checkbox);
@@ -1133,7 +1154,9 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
                                 refreshView();
 
                                 if (spinnerLang.getSelectedItemPosition() != langSelection) {
-                                    setLocale(spinnerLang.getSelectedItemPosition());
+                                    IOLanguage.setSelection(IOBoardActivity.this, spinnerLang.getSelectedItemPosition());
+                                    // The board is read again from the file
+                                    saveBoard(null);
                                     recreate();
                                 }
                             }
@@ -1298,12 +1321,8 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
             case R.id.action_create_board_speech:
                 if (IOGlobalConfiguration.isEditing) {
-                    Intent recordAudio = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                    recordAudio.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                    recordAudio.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().getLanguage());
-
                     try {
-                        startActivityForResult(recordAudio, SPEECH_RECOGNIZER_CODE);
+                        startActivityForResult(IOLanguage.createDictationIntent(this), SPEECH_RECOGNIZER_CODE);
                     } catch (ActivityNotFoundException e) {
                         Toast.makeText(IOBoardActivity.this, getString(R.string.feature_unavailable), Toast.LENGTH_LONG).show();
                     }
@@ -1318,33 +1337,6 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
         }
 
         return super.onOptionsItemSelected(item);
-    }
-
-    /**
-     * The language of the device if IziOzi is translated, English otherwise.
-     */
-    private int defaultLanguageIndex() {
-        int index = Arrays.asList(languageCode).indexOf(Resources.getSystem().getConfiguration().locale.getLanguage());
-        return index >= 0 ? index : 1;
-    }
-
-    private void setLocale(int newLangSelection) {
-        Locale locale = new Locale(languageCode[newLangSelection]);
-        Locale oldLocale = Locale.getDefault();
-        Locale.setDefault(locale);
-
-        Configuration conf = new Configuration(getBaseContext().getResources().getConfiguration());
-        conf.locale = locale;
-        getBaseContext().getResources().updateConfiguration(conf, getBaseContext().getResources().getDisplayMetrics());
-
-        if (newLangSelection != langSelection) {
-            SharedPreferences prefs = getSharedPreferences("lang", Context.MODE_PRIVATE);
-            SharedPreferences.Editor editor = prefs.edit();
-            editor.putInt("lang", newLangSelection);
-            editor.commit();
-        }
-
-        if (!oldLocale.getLanguage().equals(locale.getLanguage())) hasLanguageChanged = true;
     }
 
     /**
@@ -1831,6 +1823,9 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             hideSideNavButtons();
 
 
+        // With a single page there is nowhere to go: leave the whole width to the board
+        int unusableArrow = canGoLeft() || canGoRight() ? View.INVISIBLE : View.GONE;
+
         if (canGoLeft()) {
             if (IOGlobalConfiguration.isScanMode || IOConfiguration.isBigNavigation()) {
                 mLeftSideArrowButton.setVisibility(View.VISIBLE);
@@ -1839,7 +1834,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             }
         } else {
             if (IOGlobalConfiguration.isScanMode || IOConfiguration.isBigNavigation()) {
-                mLeftSideArrowButton.setVisibility(View.INVISIBLE);
+                mLeftSideArrowButton.setVisibility(unusableArrow);
             } else {
                 mLeftNavigationButton.setVisibility(View.INVISIBLE);
             }
@@ -1854,7 +1849,7 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             }
         } else {
             if (IOGlobalConfiguration.isScanMode || IOConfiguration.isBigNavigation()) {
-                mRightSideArrowButton.setVisibility(View.INVISIBLE);
+                mRightSideArrowButton.setVisibility(unusableArrow);
             } else {
                 mRightNavigationButton.setVisibility(View.INVISIBLE);
             }
@@ -2051,13 +2046,14 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
     }
 
     private void lockUI() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            hideSystemUI();
-            mUILocked = true;
-        }
+        hideSystemUI();
+        mUILocked = true;
     }
 
     private void showUnlockAlert() {
+        if (mUnlockAlert != null)
+            return;
+
         this.mUnlockAlert = new AlertDialog.Builder(IOBoardActivity.this)
                 .setTitle(getResources().getString(R.string.unlock))
                 .setMessage(getResources().getQuantityString(R.plurals.unlock_question, IOBoardActivity.this.mUnlockTimeout.intValue(), IOBoardActivity.this.mUnlockTimeout.intValue()))
@@ -2219,12 +2215,12 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
 
         index = IOHelper.mod(index, mScanModeMaxIndex + 2);
 
-        if (index == mScanModeMaxIndex + 1 && mLeftSideArrowButton.getVisibility() == View.INVISIBLE) {
+        if (index == mScanModeMaxIndex + 1 && mLeftSideArrowButton.getVisibility() != View.VISIBLE) {
             index += 1;
             index = IOHelper.mod(index, mScanModeMaxIndex + 2);
         }
 
-        if (index == mScanModeMaxIndex && mRightSideArrowButton.getVisibility() == View.INVISIBLE) {
+        if (index == mScanModeMaxIndex && mRightSideArrowButton.getVisibility() != View.VISIBLE) {
             index += 1;
             index = IOHelper.mod(index, mScanModeMaxIndex + 2);
         }
@@ -2239,12 +2235,12 @@ public class IOBoardActivity extends AppCompatActivity implements IOBoardFragmen
             index = i + 1;
         }
 
-        if (index == mScanModeMaxIndex + 1 && mLeftSideArrowButton.getVisibility() == View.INVISIBLE) {
+        if (index == mScanModeMaxIndex + 1 && mLeftSideArrowButton.getVisibility() != View.VISIBLE) {
             index += 1;
             index = IOHelper.mod(index, mScanModeMaxIndex + 2);
         }
 
-        if (index == mScanModeMaxIndex && mRightSideArrowButton.getVisibility() == View.INVISIBLE) {
+        if (index == mScanModeMaxIndex && mRightSideArrowButton.getVisibility() != View.VISIBLE) {
             index += 1;
             index = IOHelper.mod(index, mScanModeMaxIndex + 2);
         }

@@ -48,7 +48,6 @@ import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import android.util.Log;
 import android.view.Menu;
@@ -83,7 +82,7 @@ import it.iziozi.iziozi.gui.components.IOMediaManagerFragment;
 import it.iziozi.iziozi.helpers.IOHelper;
 
 
-public class IOCreateButtonActivity extends AppCompatActivity {
+public class IOCreateButtonActivity extends IOActivity {
 
     private final String TAG = "IOCreateButtonActivity";
 

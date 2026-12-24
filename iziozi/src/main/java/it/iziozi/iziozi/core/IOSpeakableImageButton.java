@@ -41,7 +41,6 @@ import org.simpleframework.xml.Root;
 
 import java.io.File;
 
-import it.iziozi.iziozi.R;
 import it.iziozi.iziozi.helpers.IOHelper;
 
 @Root(name = "IOSpeakableImageButton")
@@ -328,12 +327,10 @@ public class IOSpeakableImageButton extends ImageButton {
             Rect r = new Rect();
 
             if (getTag() != null && (getTag().equals("leftArrow") || getTag().equals("rightArrow"))) {
-                int size = (int) (getResources().getDimension(R.dimen.nav_buttons_size) * getResources().getDisplayMetrics().densityDpi / 160);
-
                 r.top = 12;
-                r.bottom = canvas.getHeight() - 12;
+                r.bottom = getHeight() - 12;
                 r.left = 12;
-                r.right = size - 12;
+                r.right = getWidth() - 12;
             } else {
                 r.top = Math.max(mPaddingWidth / 2, getHeight() / 2 - actH / 2 - mPaddingWidth);
                 r.left = Math.max(mPaddingWidth / 2, getWidth() / 2 - actW / 2 - mPaddingWidth);

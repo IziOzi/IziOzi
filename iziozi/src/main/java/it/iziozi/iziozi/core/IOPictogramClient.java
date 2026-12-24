@@ -39,7 +39,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -64,8 +63,6 @@ public final class IOPictogramClient {
     private static final String SEARCH_URL = "https://api.arasaac.org/v1/pictograms/";
     private static final String IMAGE_URL = "https://static.arasaac.org/pictograms/%1$d/%1$d_500.png";
 
-    private static final List<String> LANGUAGES = Arrays.asList("it", "en", "es", "fr", "de");
-
     private static final int CONNECT_TIMEOUT = 15000;
     private static final int READ_TIMEOUT = 30000;
 
@@ -79,28 +76,70 @@ public final class IOPictogramClient {
         T run() throws Exception;
     }
 
-    public static void search(final String query, final String language, final Callback<List<IOPictogram>> callback) {
+    public static void search(final String query, final Locale locale, final Callback<List<IOPictogram>> callback) {
         execute(new Task<List<IOPictogram>>() {
             @Override
             public List<IOPictogram> run() throws Exception {
-                String url = SEARCH_URL + (LANGUAGES.contains(language) ? language : "en")
-                        + "/search/" + Uri.encode(query.trim().toLowerCase(Locale.getDefault()));
+                String text = query.trim().replace('\u2019', '\'');
+                List<IOPictogram> pictograms = request(text, locale);
 
-                HttpURLConnection connection = open(url);
-                try {
-                    // The service answers 404 when nothing matches the query
-                    if (connection.getResponseCode() == HttpURLConnection.HTTP_NOT_FOUND)
-                        return new ArrayList<>();
-
-                    checkResponse(connection);
-                    ByteArrayOutputStream body = new ByteArrayOutputStream();
-                    copy(connection.getInputStream(), body);
-                    return parse(body.toString("UTF-8"), query.trim());
-                } finally {
-                    connection.disconnect();
-                }
+                String simplified = expandApostrophes(text, locale);
+                boolean exactMatch = !pictograms.isEmpty() && isExactMatch(pictograms.get(0), text);
+                if (simplified.equals(text) || exactMatch)
+                    return pictograms;
+                return request(simplified, locale);
             }
         }, callback);
+    }
+
+    private static List<IOPictogram> request(String query, Locale locale) throws IOException, JSONException {
+        HttpURLConnection connection = open(SEARCH_URL + locale.getLanguage()
+                + "/search/" + Uri.encode(query.toLowerCase(locale)));
+        try {
+            // The service answers 404 when nothing matches the query
+            if (connection.getResponseCode() == HttpURLConnection.HTTP_NOT_FOUND)
+                return new ArrayList<>();
+
+            checkResponse(connection);
+            ByteArrayOutputStream body = new ByteArrayOutputStream();
+            copy(connection.getInputStream(), body);
+            return parse(body.toString("UTF-8"), query, locale);
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    /**
+     * The service splits the words at the apostrophes, so that "I'm" also finds the letter M.
+     * This keeps the part with the meaning: "I'm" becomes "I", "don't" becomes "not" and
+     * "l'acqua" becomes "acqua".
+     */
+    static String expandApostrophes(String query, Locale locale) {
+        String language = locale.getLanguage();
+        boolean articleComesFirst = "it".equals(language) || "fr".equals(language);
+
+        StringBuilder result = new StringBuilder();
+        for (String word : query.split("\\s+")) {
+            int apostrophe = articleComesFirst ? word.lastIndexOf('\'') : word.indexOf('\'');
+            if (apostrophe >= 0) {
+                String before = word.substring(0, apostrophe);
+                String after = word.substring(apostrophe + 1);
+                if ("en".equals(language) && word.toLowerCase(locale).endsWith("n't"))
+                    word = "not";
+                else if (before.length() == 0 || articleComesFirst && after.length() > 0)
+                    word = after;
+                else
+                    word = before;
+            }
+            if (result.length() > 0)
+                result.append(' ');
+            result.append(word);
+        }
+        return result.toString();
+    }
+
+    private static boolean isExactMatch(IOPictogram pictogram, String query) {
+        return query.equalsIgnoreCase(pictogram.getDescription().replace('\u2019', '\''));
     }
 
     /**
@@ -135,9 +174,11 @@ public final class IOPictogramClient {
         }, callback);
     }
 
-    static List<IOPictogram> parse(String json, String query) throws JSONException {
+    static List<IOPictogram> parse(String json, String query, Locale locale) throws JSONException {
         JSONArray response = new JSONArray(json);
         List<IOPictogram> pictograms = new ArrayList<>(response.length());
+        // The pictograms of that very word go first, whatever the order of the service
+        int exactMatches = 0;
 
         for (int i = 0; i < response.length(); i++) {
             JSONObject item = response.getJSONObject(i);
@@ -147,8 +188,11 @@ public final class IOPictogramClient {
             pictogram.setId(id);
             pictogram.setFilePath("arasaac_" + id + ".png");
             pictogram.setUrl(String.format(Locale.US, IMAGE_URL, id));
-            pictogram.setDescription(capitalize(bestKeyword(item.optJSONArray("keywords"), query)));
-            pictograms.add(pictogram);
+            pictogram.setDescription(capitalize(bestKeyword(item.optJSONArray("keywords"), query), locale));
+            if (isExactMatch(pictogram, query))
+                pictograms.add(exactMatches++, pictogram);
+            else
+                pictograms.add(pictogram);
         }
 
         return pictograms;
@@ -162,7 +206,7 @@ public final class IOPictogramClient {
         for (int i = 0; keywords != null && i < keywords.length(); i++) {
             JSONObject entry = keywords.optJSONObject(i);
             String keyword = entry != null ? entry.optString("keyword") : "";
-            if (keyword.equalsIgnoreCase(query))
+            if (keyword.replace('\u2019', '\'').equalsIgnoreCase(query))
                 return keyword;
             if (first == null && keyword.length() > 0)
                 first = keyword;
@@ -170,10 +214,10 @@ public final class IOPictogramClient {
         return first != null ? first : query;
     }
 
-    private static String capitalize(String text) {
+    private static String capitalize(String text, Locale locale) {
         if (text.length() == 0)
             return text;
-        return text.substring(0, 1).toUpperCase(Locale.getDefault()) + text.substring(1);
+        return text.substring(0, 1).toUpperCase(locale) + text.substring(1);
     }
 
     private static HttpURLConnection open(String url) throws IOException {

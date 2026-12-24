@@ -47,7 +47,7 @@ public class FragmentTutorialViewPager extends Fragment {
         View v = inflater.inflate(R.layout.fragment_tutorial_viewpager, container, false);
         ViewPager viewPager = (ViewPager) v.findViewById(R.id.vp_tutorial);
         PagerTitleStrip pagerTitleStrip = (PagerTitleStrip) v.findViewById(R.id.vp_pager_title);
-        viewPager.setAdapter(new FragmentTutorialAdapter(getFragmentManager(), getActivity().getApplicationContext()));
+        viewPager.setAdapter(new FragmentTutorialAdapter(getFragmentManager(), getActivity()));
 
         pagerTitleStrip.setTextColor(Color.WHITE);
         pagerTitleStrip.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);

@@ -22,7 +22,6 @@
 package it.iziozi.iziozi.gui;
 
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
@@ -32,7 +31,7 @@ import it.iziozi.iziozi.gui.components.IOIcons;
 
 import it.iziozi.iziozi.R;
 
-public class IOVideoPlayerActivity extends AppCompatActivity {
+public class IOVideoPlayerActivity extends IOActivity {
 
     public final static String VIDEO_URL = "video_url";
     private VideoView mVideoView;
