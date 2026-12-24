@@ -96,16 +96,12 @@
     <string name="page_title_8">Fine</string>
 
     <!-- Strings for the initial tutorial -->
-    <string name="slideone_header">Benvenuti in IziOzi</string>
-    <string name="slideone_details">Questo tutorial ti aiuterà a capire come funziona l\'applicazione e richiederà solo alcuni minuti.
-        \n\nPassando il dito sullo schermo da destra a sinistra potrai navigare tra le pagine. Iniziamo.</string>
 
     <string name="tutorial">Tutorial</string>
     <string name="exit_tutorial_title">Esci dal tutorial</string>
     <string name="exit_tutorial_msg">Stai per uscire dal tutorial. Se sei sicuro premi Esci,
         altrimenti premi Annulla. Potrai sempre accedere al tutorial attraverso il menu.
     </string>
-
 
     <!-- Generic strings -->
     <string name="apply">Applica</string>
@@ -119,7 +115,6 @@
     <string name="c_text">Testo da pronunciare:</string>
     <string name="s_search">Cerca</string>
     <string name="manage_medias">Gestisci files</string>
-
 
     <!-- App specific strings -->
     <string name="app_name">IziOzi</string>
@@ -139,11 +134,8 @@
     <string name="welcome">Benvenuto</string>
     <string name="welcome_text">Benvenuto in IziOzi! Per creare un nuovo pulsante, ora ti abiliterò la modalità di modifica! Tocca un pulsante qualsiasi per iniziare la configurazione. Quando hai finito, disabilita la modalità di modifica, blocca l\'interfaccia nel menu e sarai pronto a cominciare! Per altre informazioni, vai su iziozi.martinolessio.com!</string>
 
-
     <!-- TTS strings -->
-    <string name="tts_ready">Sono pronto a parlare per te!</string>
-    <string name="tts_nosentence">Questo pulsante non ha una frase associata!</string>
-    <string name="tts_notinitialized">TTS non 22 inizializzato!</string>
+    <string name="tts_notinitialized">La voce non è ancora pronta!</string>
 
     <!-- Actions strings -->
     <string name="settings">Impostazioni</string>
@@ -156,11 +148,7 @@
     <string name="load">Apri</string>
     <string name="new_board">Nuova</string>
 
-
     <!-- Debugging strings -->
-    <string name="should_say">Dovrei dire:</string>
-    <string name="speak_button">Parla!</string>
-    <string name="tts_init">Completata inizializzazione TTS!</string>
     <string name="xml_save_fail">Salvataggio xml fallito!</string>
 
     <!-- Device interface lock -->
@@ -172,12 +160,8 @@
         <item quantity="other">Sei sicuro di voler sbloccare l\'interfaccia del dispositivo?\n\nFai una scelta in %d secondi...</item>
     </plurals>
 
-    <string name="title_activity_smimages_search">SMImagesSearchActivity</string>
-    <string name="hello_world">Ciao mondo!</string>
     <string name="action_settings">Impostazioni</string>
     <string name="send_mail">Invia email...</string>
-    <string name="title_activity_ioabout">IOAboutActivity</string>
-
 
     <string name="app_description">IziOzi è un\'applicazione di comunicazione aumentativa e alternativa open source, completamente gratuita e in continuo sviluppo.\n
         Se hai delle richieste, dei suggerimenti o se vuoi dirci qualcosa, scrivici cliccando il pulsante qui sotto!\n
@@ -189,12 +173,10 @@
     <string name="download_error">Errore nel download del file!</string>
     <string name="image_save_error">C\'è stato un problema nel salvataggio dell\'immagine!</string>
     <string name="warning">Attenzione!</string>
-    <string name="data_connection_needed">Serve una connessione attiva a internet per configurare un nuovo pulsante! Non potrai cercare nuovi pittogrammi finchè la connessione non tornerà disponibile!</string>
     <string name="no_picto_found">Nessun pittogramma trovato!</string>
     <string name="download_text">Download in corso ...</string>
     <string name="please_wait">Attendere prego ...</string>
     <string name="search_in_progress">Ricerca in corso ...</string>
-    <string name="unexpected_response">Oggetto non riconosciuto, contattare gli sviluppatori se possibile!</string>
     <string name="request_error">Errore sulla richiesta, contattare gli sviluppatori se possibile!</string>
     <string name="image_download_title">Download dell\'immagine ...</string>
     <string name="file_delete_warning">Sei sicuro di voler cancellare il file %s?</string>
@@ -204,9 +186,7 @@
     <string name="audio_file">File Audio: </string>
     <string name="no_audio_file">Nessun file audio associato</string>
 
-    <string name="image">IMG</string>
-    <string name="board">TAV</string>
-    <string name="board_enabled">Tavola ad abero</string>
+    <string name="board_enabled">Tavola ad albero</string>
     <string name="edit_picto">Configura immagine</string>
     <string name="edit_board">Configura tavola</string>
     <string name="file_already_exists">Un file con questo nome esiste già! Scegline un altro.</string>
@@ -258,14 +238,12 @@
     <string name="speech_search_info">Seleziona le parole che vuoi mantenere.
         \n\nPuoi selezionare ricreare per ripetere il processo del dettato oppure fatto per iniziare la ricerca.</string>
     <string name="select_all">Seleziona tutto</string>
-    <string name="speech_board_error">Devi prima abilitare la modalita\' modifica.</string>
+    <string name="speech_board_error">Devi prima abilitare la modalità di modifica.</string>
 
     <string name="upgrade_in_progress">Aggiornamento in corso...</string>
     <string name="export">Esporta</string>
     <string name="export_error">C\'è stato un errore imprevisto durante l\'esportazione della tavola!</string>
     <string name="export_share_msg">Invia tavola con:</string>
-    <string name="grant">Garantisci</string>
-
 
     <string name="application_unavailable">Impossibile aprire questa applicazione.</string>
     <string name="import_error">Il file non è una tabella IziOzi o non può essere letto.</string>

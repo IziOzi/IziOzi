@@ -41,8 +41,8 @@ public final class IOLanguage {
     private static final String PREFERENCES = "lang";
     private static final String KEY = "lang";
 
-    // Same order as R.array.languages_array. The position is what gets saved.
-    private static final List<Locale> LANGUAGES = Arrays.asList(
+    // Same order as R.array.languages_array in every translation. The position is what gets saved.
+    static final List<Locale> LANGUAGES = Arrays.asList(
             Locale.ITALY, Locale.US, new Locale("es", "ES"), Locale.FRANCE, Locale.GERMANY);
 
     private static final int ENGLISH = 1;

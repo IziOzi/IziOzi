@@ -1,14 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2014 Martino Lessio -
+  ~ www.martinolessio.com
+  ~ martino [at] iziozi [dot] org
+  ~
+  ~
+  ~ This file is part of the IziOzi project.
+  ~
+  ~ IziOzi is free software:
+  ~ you can redistribute it and/or modify it under the terms of the GNU General Public
+  ~ License as published by the Free Software Foundation, either version 3 of the License,
+  ~ or (at your option) any later version.
+  ~
+  ~ IziOzi is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  ~ without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  ~ See the GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License along with IziOzi.
+  ~ If not, see http://www.gnu.org/licenses/.
+-->
 <resources>
 
     <!-- String languages -->
     <string-array name="languages_array">
-        <item>Anglais</item>
         <item>Italien</item>
+        <item>Anglais</item>
         <item>Espagnol</item>
         <item>Français</item>
         <item>Allemand</item>
     </string-array>
+    
+    <!-- Strings for each tutorial page, format: page_header_[0..n], page_details1/2_[0..n] -->
+    <string name="tutorial_header_0">Bienvenue dans IziOzi</string>
+    <string name="tutorial_details1_0">Ce guide vous aidera à comprendre le fonctionnement de l\'application. Il ne prendra que quelques minutes.\n\nFaites glisser le doigt de droite à gauche pour passer d\'une page à l\'autre. Commençons.</string>
+
+    <string name="tutorial_header_1">Ajouter des pictogrammes en mode édition</string>
+    <string name="tutorial_details1_1">À la première ouverture de l\'application, le mode édition est activé et six pictogrammes s\'affichent. C\'est un tableau.\n\nPour commencer à le modifier, appuyez sur un pictogramme.</string>
+    <string name="tutorial_details2_1">Les boutons « plus » ajoutent un tableau à droite ou à gauche du tableau actuel. La corbeille supprime le tableau affiché.</string>
+
+    <string name="tutorial_header_2">Choisir une nouvelle image</string>
+    <string name="tutorial_details1_2">Quand vous appuyez sur un pictogramme, plusieurs options s\'affichent.\n\nSi vous en faites un tableau en arborescence, il contiendra un autre tableau, qui s\'ouvrira quand vous appuierez sur ce pictogramme.\n\nVous pouvez aussi choisir une nouvelle image ou supprimer l\'image actuelle.</string>
+    <string name="tutorial_header_3">Renseigner le pictogramme</string>
+    <string name="tutorial_details1_3">Après avoir appuyé sur « Choisir l\'image », appuyez sur le cadre vide pour indiquer où prendre l\'image.</string>
+    <string name="tutorial_details2_3">Vous pouvez aussi saisir un titre et, si vous le souhaitez, le texte que la voix prononcera.\n\nÀ la place du texte, vous pouvez enregistrer un son avec le bouton d\'enregistrement (le rond rouge). Quand vous avez fini, appuyez sur l\'icône d\'enregistrement du fichier.</string>
+
+    <string name="tutorial_header_4">Choisir la source de l\'image</string>
+    <string name="tutorial_details1_4">Plusieurs options vous permettent de choisir vos pictogrammes.</string>
+    <string name="tutorial_details2_4">Si vous choisissez la base de données, le curseur se place dans la barre du haut, où vous pouvez saisir un mot. Cherchons par exemple « bus ».\n\nAppuyez sur Entrée pour lancer la recherche.</string>
+
+    <string name="tutorial_header_5">Résultats de la recherche</string>
+    <string name="tutorial_details1_5">Une liste de pictogrammes s\'affiche. Faites-la défiler jusqu\'à celui qui vous plaît, puis appuyez dessus : l\'application télécharge l\'image et l\'affiche dans l\'aperçu.\n\nLe titre est rempli avec le nom de l\'image choisie.</string>
+
+    <string name="tutorial_header_6">Le menu principal</string>
+    <string name="tutorial_details1_6">Pour ouvrir le menu, appuyez sur les trois points en haut à droite de l\'écran. Toutes les options s\'affichent.\n\n« Gérer les tableaux » permet d\'enregistrer, de charger et de créer un tableau. Avec « Enregistrer sous », vous donnez un nom au tableau. Ce nom apparaîtra dans la liste des tableaux à charger.</string>
+    <string name="tutorial_details2_6">L\'option « Verrouiller » verrouille l\'écran et masque le menu et la barre du système. Personne ne peut alors ouvrir le menu ni faire de modification par erreur.\n\nPour en sortir, placez le doigt en haut de l\'écran, faites-le glisser vers le bas et choisissez « Déverrouiller ».\n\n« Tutoriel » rouvre ce guide quand vous le voulez.\n\n« Tableau par dictée » crée un tableau en cherchant les images des mots que vous dictez.\n\n« Créer un PDF » crée un document avec vos tableaux, par exemple pour les imprimer.</string>
+
+    <string name="tutorial_header_7">Modifier les paramètres du tableau</string>
+    <string name="tutorial_details1_7">Dans « Paramètres », vous choisissez le nombre de lignes et de colonnes du tableau.\n\nVous pouvez aussi désactiver le changement de tableau au doigt et utiliser les flèches. Cette option est disponible si vous avez plusieurs tableaux.\n\nSi besoin, vous pouvez activer des boutons de navigation plus grands.\n\nEnfin, vous pouvez afficher sous chaque image une étiquette avec son titre.</string>
+
+    <string name="tutorial_header_8">Merci d\'utiliser IziOzi</string>
+    <string name="tutorial_details1_8">Ce projet est gratuit et open source. Certaines fonctions ont été développées en collaboration avec l\'Université du Piémont oriental.\n\nSi vous souhaitez nous aider, vous pouvez faire un don.</string>
+
+    <!-- Strings for the page title of the viewpager; format is `page_title_[0..9]` -->
+    <string name="page_title_0">Intro</string>
+    <string name="page_title_1">Mode édition</string>
+    <string name="page_title_2">Choisir l\'image</string>
+    <string name="page_title_3">Source</string>
+    <string name="page_title_4">Sélection</string>
+    <string name="page_title_5">Base de données</string>
+    <string name="page_title_6">Menu</string>
+    <string name="page_title_7">Paramètres</string>
+    <string name="page_title_8">Fin</string>
+
+    <!-- Strings for the initial tutorial -->
+
+    <string name="tutorial">Tutoriel</string>
+    <string name="exit_tutorial_title">Quitter le tutoriel</string>
+    <string name="exit_tutorial_msg">Vous allez quitter le tutoriel. Pour confirmer, appuyez sur Quitter, sinon sur Annuler. Vous pourrez le rouvrir à tout moment depuis le menu.</string>
 
     <!-- Generic strings -->
     <string name="language">Langue</string>
@@ -17,51 +85,141 @@
     <string name="cancel">Annuler</string>
     <string name="yes">Oui</string>
     <string name="no">Non</string>
-    <string name="confirm">Confirmez</string>
+    <string name="confirm">Confirmer</string>
     <string name="error">Erreur</string>
     <string name="continue_string">Continuer</string>
-    <string name="c_title">Titre:</string>
-    <string name="c_text">Texte à dire:</string>
-    <string name="s_search">Recherche</string>
+    <string name="c_title">Titre :</string>
+    <string name="c_text">Texte à dire :</string>
+    <string name="s_search">Rechercher</string>
     <string name="manage_medias">Gérer les fichiers</string>
 
     <!-- App specific strings -->
     <string name="app_name">IziOzi</string>
-    <string name="btn_inserttext">Entrez le texte pour dire:</string>
-    <string name="rows">Lignes:</string>
-    <string name="cols">Cols:</string>
-    <string name="show_borders">Voir frontières</string>
+    <string name="btn_inserttext">Saisissez le texte à dire :</string>
+    <string name="rows">Lignes :</string>
+    <string name="cols">Colonnes :</string>
+    <string name="show_borders">Afficher les bordures</string>
     <string name="preview">Aperçu</string>
-    <string name="set_image">Définir l\'image</string>
-    <string name="img_search">Recherche sur base de données</string>
-    <string name="img_camera">Choisissez de la caméra</string>
-    <string name="choose">Choisissez...</string>
-    <string name="img_gallery">Choisissez parmi la galerie</string>
-    <string name="tap_for_image">Appuyez ici pour insérer une image!</string>
+    <string name="set_image">Choisir l\'image</string>
+    <string name="img_search">Rechercher dans la base de données</string>
+    <string name="img_camera">Prendre une photo</string>
+    <string name="choose">Choisir...</string>
+    <string name="img_gallery">Choisir dans la galerie</string>
+    <string name="tap_for_image">Appuyez ici pour insérer une image !</string>
+
+    <!-- Hint Alert -->
+    <string name="welcome">Bienvenue</string>
+    <string name="welcome_text">Bienvenue dans IziOzi ! Pour créer un bouton, je vais activer le mode édition. Appuyez sur un bouton pour commencer à le configurer. Quand vous avez fini, désactivez le mode édition, verrouillez l\'écran depuis le menu et c\'est prêt ! Pour en savoir plus, rendez-vous sur iziozi.martinolessio.com.</string>
+
+    <!-- TTS strings -->
+    <string name="tts_notinitialized">La voix n\'est pas encore prête !</string>
 
     <!-- Actions strings -->
     <string name="settings">Paramètres</string>
-    <string name="edit_mode">Edit Mode</string>
-    <string name="scan_mode">mode mode</string>
+    <string name="edit_mode">Mode édition</string>
+    <string name="scan_mode">Mode balayage</string>
     <string name="save">Enregistrer</string>
-    <string name="about">A propos</string>
+    <string name="about">À propos</string>
     <string name="exit">Quitter</string>
     <string name="save_as">Enregistrer sous</string>
     <string name="load">Charger</string>
     <string name="new_board">Nouveau</string>
 
+    <!-- Debugging strings -->
+    <string name="xml_save_fail">Échec de l\'enregistrement du fichier XML !</string>
+
     <!-- Device interface lock -->
-    <string name="lock">Bloquer</string>
-    <string name="unlock">Ouvrir</string>
+    <string name="lock">Verrouiller</string>
+    <string name="unlock">Déverrouiller</string>
 
-    <string name="upgrade_in_progress">Upgrade in progress...</string>
-    <string name="export">Export</string>
-    <string name="export_error">An unexpected error has occurred during the board export!</string>
-    <string name="export_share_msg">Share board using:</string>
-    <string name="grant">Grant</string>
+    <plurals name="unlock_question">
+        <item quantity="one">Voulez-vous vraiment déverrouiller l\'écran ?\n\nVous avez %d seconde pour choisir...</item>
+        <item quantity="other">Voulez-vous vraiment déverrouiller l\'écran ?\n\nVous avez %d secondes pour choisir...</item>
+    </plurals>
 
+    <string name="action_settings">Paramètres</string>
+    <string name="send_mail">Envoyer un e-mail...</string>
+    <string name="app_description">IziOzi est une application de communication améliorée et alternative, open source, entièrement gratuite et en développement continu.\nUne demande, une suggestion ou un message ? Écrivez-nous avec le bouton ci-dessous !\nCertaines fonctions ont été développées en collaboration avec l\'Université du Piémont oriental.\nSi vous trouvez ce projet utile et souhaitez nous aider, le bouton en bas de la page permet de faire un don pour soutenir les frais de développement. Merci !</string>
+    <string name="image_missing">Images manquantes !</string>
+    <string name="image_missing_text">L\'application va télécharger les fichiers manquants. Attendez que toutes les images soient affichées.</string>
+    <string name="download_error">Erreur de téléchargement du fichier !</string>
+    <string name="image_save_error">Un problème est survenu lors de l\'enregistrement de l\'image !</string>
+    <string name="warning">Attention !</string>
+    <string name="no_picto_found">Aucun pictogramme trouvé !</string>
+    <string name="image_download_title">Téléchargement de l\'image...</string>
+    <string name="download_text">Téléchargement en cours...</string>
+    <string name="please_wait">Veuillez patienter...</string>
+    <string name="search_in_progress">Recherche en cours...</string>
+    <string name="request_error">Erreur lors de la requête !</string>
+    <string name="file_delete_warning">Voulez-vous vraiment supprimer le fichier %s ?</string>
+    <string name="insert_new_name">Saisissez le nouveau nom du fichier :</string>
+    <string name="now_recording">Enregistrement en cours !</string>
+    <string name="tap_to_stop_recording">Appuyez sur l\'écran pour terminer !</string>
+    <string name="audio_file">Fichier audio : </string>
+    <string name="no_audio_file">Aucun fichier audio.</string>
+    <string name="board_enabled">Tableau en arborescence</string>
+    <string name="edit_picto">Configurer l\'image</string>
+    <string name="edit_board">Configurer le tableau</string>
+    <string name="file_already_exists">Un fichier porte déjà ce nom ! Choisissez-en un autre.</string>
+    <string name="delete_page_alert">Voulez-vous vraiment supprimer cette page ? Cette action est définitive !</string>
+    <string name="manage_boards">Gérer les tableaux</string>
+    <string name="new_board_alert">Attention ! Les modifications non enregistrées seront perdues !</string>
+
+    <!-- Move mode -->
+    <string name="swap_board">Échanger des images</string>
+    <string name="move">Déplacer</string>
+    <string name="move_hint">Appuyez sur l\'endroit où déplacer l\'image. Les deux images seront échangées.</string>
+    <string name="delete_image">Supprimer l\'image</string>
+    <string name="title_activity_iovideo_player">Vidéo</string>
+    <string name="add_intent">Associer une application</string>
+    <string name="remove_intent">Retirer l\'application</string>
+    <string name="application_name">Appli :</string>
+    <string name="no_application">Aucune appli sélectionnée.</string>
+    <string name="enable_swipe">Glisser pour changer de page</string>
+    <string name="enable_giga_navigation">Grands boutons de navigation</string>
+    <string name="tree_board">Tableau en arborescence</string>
+    <string name="delete_image_alert">Voulez-vous vraiment supprimer cette image ? Cette action est définitive !</string>
+    <string name="not_yet_implemented">Oups ! Cette fonction est en cours de développement. Elle arrive bientôt !</string>
+    <string name="tree_alert_text">Le tableau en arborescence est un tableau spécial placé à l\'intérieur d\'une image. Il s\'ouvre quand vous appuyez sur cette image.</string>
+    <string name="disable">Désactiver</string>
+    <string name="set">Configurer</string>
+    <string name="tts_unavailable">La synthèse vocale d\'Android n\'est pas disponible. Vérifiez les paramètres du système.</string>
+    <string name="enable_label">Afficher les étiquettes</string>
+
+    <string name="pdf_created">PDF créé !</string>
+    <string name="pdf_create_error">Une erreur s\'est produite lors de la création du PDF.</string>
+
+    <string name="feature_unavailable">Cette fonction n\'est pas disponible sur votre appareil.</string>
+
+    <string name="alert_dialog_exit">Voulez-vous vraiment quitter ? Vos modifications ne seront pas enregistrées.</string>
+
+    <!-- Other strings -->
+    <string name="save_done">Vos modifications ont été enregistrées.</string>
+    <string name="audio_deleted">Audio supprimé</string>
+    <string name="ok">OK</string>
+
+    <!-- Strings related to the speech board activity -->
+    <string name="create_board_speech">Tableau par dictée</string>
+    <string name="downloading">Téléchargement, veuillez patienter...</string>
+    <string name="speech_board_empty_images_title">Nouveau tableau</string>
+    <string name="speech_board_empty_images">Le tableau n\'a pas été créé, car aucune image n\'a été téléchargée.</string>
+    <string name="check_words">Vérifier les mots</string>
+    <string name="get_images">Téléchargement des images</string>
+    <string name="no_images">Aucune image trouvée !</string>
+    <string name="create_pdf">Créer un PDF</string>
+    <string name="done">Terminé</string>
+    <string name="recreate">Répéter</string>
+    <string name="search_no_words">Sélectionnez au moins un mot pour lancer la recherche.</string>
+    <string name="speech_search_info">Sélectionnez les mots à garder.\n\nAppuyez sur Répéter pour dicter à nouveau et ajouter des mots, ou sur Terminé pour lancer la recherche.</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="speech_board_error">Activez d\'abord le mode édition.</string>
+
+    <string name="upgrade_in_progress">Mise à jour en cours...</string>
+    <string name="export">Exporter</string>
+    <string name="export_error">Une erreur inattendue s\'est produite pendant l\'exportation du tableau !</string>
+    <string name="export_share_msg">Partager le tableau avec :</string>
 
     <string name="application_unavailable">Impossible d\'ouvrir cette application.</string>
     <string name="import_error">Ce fichier n\'est pas un tableau IziOzi ou il est illisible.</string>
-    <string name="audio_record_error">Enregistrement impossible : vérifiez l\'autorisation du micro.</string>
+    <string name="audio_record_error">Enregistrement impossible : vérifiez l\'autorisation du micro.</string>
 </resources>

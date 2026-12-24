@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:layout_above="@+id/TextView01"
         android:layout_toLeftOf="@+id/numRowsLbl"
-        android:layout_toRightOf="@+id/textView1"
+        android:layout_toRightOf="@+id/TextView01"
         android:indeterminate="false"
         android:max="10"
         android:progress="1" />

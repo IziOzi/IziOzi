@@ -1,13 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2014 Martino Lessio -
+  ~ www.martinolessio.com
+  ~ martino [at] iziozi [dot] org
+  ~
+  ~
+  ~ This file is part of the IziOzi project.
+  ~
+  ~ IziOzi is free software:
+  ~ you can redistribute it and/or modify it under the terms of the GNU General Public
+  ~ License as published by the Free Software Foundation, either version 3 of the License,
+  ~ or (at your option) any later version.
+  ~
+  ~ IziOzi is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  ~ without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  ~ See the GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License along with IziOzi.
+  ~ If not, see http://www.gnu.org/licenses/.
+-->
 <resources>
 
+    <!-- String languages -->
     <string-array name="languages_array">
+        <item>Italienisch</item>
         <item>Englisch</item>
-        <item>Italienisch</item>
-        <item>Spanisch</item>
-        <item>Französisch</item>
-        <item>Deutschen</item>
+        <item>Spanisch</item>
+        <item>Französisch</item>
+        <item>Deutsch</item>
     </string-array>
+    
+    <!-- Strings for each tutorial page, format: page_header_[0..n], page_details1/2_[0..n] -->
+    <string name="tutorial_header_0">Willkommen bei IziOzi</string>
+    <string name="tutorial_details1_0">Diese Einführung zeigt Ihnen, wie die App funktioniert. Sie dauert nur ein paar Minuten.\n\nWischen Sie von rechts nach links, um zur nächsten Seite zu gelangen. Los geht\'s.</string>
+
+    <string name="tutorial_header_1">Piktogramme im Bearbeitungsmodus hinzufügen</string>
+    <string name="tutorial_details1_1">Beim ersten Start der App ist der Bearbeitungsmodus aktiv und Sie sehen sechs Piktogramme. Das ist eine Tafel.\n\nTippen Sie auf ein Piktogramm, um mit dem Bearbeiten zu beginnen.</string>
+    <string name="tutorial_details2_1">Mit den Plus-Tasten fügen Sie rechts oder links von der aktuellen Tafel eine weitere hinzu. Der Papierkorb löscht die aktuelle Tafel.</string>
+
+    <string name="tutorial_header_2">Ein neues Bild auswählen</string>
+    <string name="tutorial_details1_2">Wenn Sie auf ein Piktogramm tippen, erscheinen mehrere Optionen.\n\nAls Baumtafel enthält das Piktogramm eine weitere Tafel. Sie öffnet sich, wenn Sie auf das Piktogramm tippen.\n\nSie können auch ein neues Bild auswählen oder das aktuelle löschen.</string>
+    <string name="tutorial_header_3">Angaben zum Piktogramm</string>
+    <string name="tutorial_details1_3">Tippen Sie nach „Bild auswählen“ auf das leere Feld, um festzulegen, woher das Bild kommt.</string>
+    <string name="tutorial_details2_3">Sie können auch einen Titel eingeben und, wenn Sie möchten, den Text, den die Stimme spricht.\n\nStatt des Textes können Sie mit der Aufnahmetaste (dem roten Punkt) einen Ton aufnehmen. Tippen Sie zum Schluss auf das Speichersymbol.</string>
+
+    <string name="tutorial_header_4">Bildquelle auswählen</string>
+    <string name="tutorial_details1_4">Für die Auswahl Ihrer Piktogramme gibt es mehrere Möglichkeiten.</string>
+    <string name="tutorial_details2_4">Wenn Sie in der Datenbank suchen, steht der Cursor oben in der Leiste und Sie können ein Wort eingeben. Suchen wir zum Beispiel nach „Bus“.\n\nDrücken Sie die Eingabetaste, um die Suche zu starten.</string>
+
+    <string name="tutorial_header_5">Suchergebnisse</string>
+    <string name="tutorial_details1_5">Es erscheint eine Liste von Piktogrammen. Blättern Sie, bis Sie das passende finden, und tippen Sie darauf: Die App lädt das Bild herunter und zeigt es in der Vorschau an.\n\nAls Titel wird der Name des ausgewählten Bildes eingetragen.</string>
+
+    <string name="tutorial_header_6">Das Hauptmenü</string>
+    <string name="tutorial_details1_6">Tippen Sie auf die drei Punkte oben rechts, um das Menü zu öffnen. Dort finden Sie alle Optionen.\n\nUnter „Tafeln verwalten“ können Sie Tafeln speichern, laden und neu anlegen. Mit „Speichern unter“ geben Sie der Tafel einen Namen. Er erscheint in der Liste, wenn Sie eine Tafel laden.</string>
+    <string name="tutorial_details2_6">„Sperren“ sperrt den Bildschirm und blendet das Menü und die Systemleiste aus. So kann niemand versehentlich das Menü öffnen oder etwas ändern.\n\nZum Beenden wischen Sie vom oberen Bildschirmrand nach unten und wählen „Entsperren“.\n\n„Einführung“ öffnet diese Anleitung jederzeit wieder.\n\n„Tafel per Spracheingabe“ erstellt eine Tafel mit Bildern zu den Wörtern, die Sie diktieren.\n\n„PDF erstellen“ erzeugt ein Dokument mit Ihren Tafeln, zum Beispiel zum Ausdrucken.</string>
+
+    <string name="tutorial_header_7">Einstellungen der Tafel ändern</string>
+    <string name="tutorial_details1_7">Unter „Einstellungen“ legen Sie fest, wie viele Zeilen und Spalten die Tafel hat.\n\nSie können auch das Wechseln der Tafel per Wischen ausschalten und stattdessen die Pfeile verwenden. Das ist möglich, wenn Sie mehr als eine Tafel haben.\n\nBei Bedarf können Sie größere Navigationstasten einschalten.\n\nAußerdem können Sie unter jedem Bild eine Beschriftung mit dem Titel anzeigen.</string>
+
+    <string name="tutorial_header_8">Danke, dass Sie IziOzi verwenden</string>
+    <string name="tutorial_details1_8">Dieses Projekt ist kostenlos und Open Source. Einige Funktionen wurden in Zusammenarbeit mit der Universität Ostpiemont entwickelt.\n\nWenn Sie uns unterstützen möchten, freuen wir uns über eine Spende.</string>
+
+    <!-- Strings for the page title of the viewpager; format is `page_title_[0..9]` -->
+    <string name="page_title_0">Intro</string>
+    <string name="page_title_1">Bearbeitungsmodus</string>
+    <string name="page_title_2">Bild auswählen</string>
+    <string name="page_title_3">Quelle</string>
+    <string name="page_title_4">Auswahl</string>
+    <string name="page_title_5">Datenbank</string>
+    <string name="page_title_6">Menü</string>
+    <string name="page_title_7">Einstellungen</string>
+    <string name="page_title_8">Ende</string>
+
+    <!-- Strings for the initial tutorial -->
+
+    <string name="tutorial">Einführung</string>
+    <string name="exit_tutorial_title">Einführung beenden</string>
+    <string name="exit_tutorial_msg">Sie sind dabei, die Einführung zu beenden. Tippen Sie zum Bestätigen auf Beenden, sonst auf Abbrechen. Sie können sie jederzeit über das Menü wieder öffnen.</string>
 
     <!-- Generic strings -->
     <string name="language">Sprache</string>
@@ -20,46 +89,135 @@
     <string name="error">Fehler</string>
     <string name="continue_string">Weiter</string>
     <string name="c_title">Titel:</string>
-    <string name="c_text">Text gesprochen werden:</string>
+    <string name="c_text">Gesprochener Text:</string>
     <string name="s_search">Suchen</string>
     <string name="manage_medias">Dateien verwalten</string>
 
     <!-- App specific strings -->
     <string name="app_name">IziOzi</string>
-    <string name="btn_inserttext">Geben sie den text zu sagen:</string>
+    <string name="btn_inserttext">Geben Sie den Text ein, der gesprochen werden soll:</string>
     <string name="rows">Zeilen:</string>
-    <string name="cols">Cols:</string>
-    <string name="show_borders">Show borders</string>
+    <string name="cols">Spalten:</string>
+    <string name="show_borders">Rahmen anzeigen</string>
     <string name="preview">Vorschau</string>
-    <string name="set_image">Set image</string>
-    <string name="img_search">Suche in datenbank</string>
-    <string name="img_camera">Pick von der kamera</string>
+    <string name="set_image">Bild auswählen</string>
+    <string name="img_search">In der Datenbank suchen</string>
+    <string name="img_camera">Foto aufnehmen</string>
     <string name="choose">Wählen...</string>
-    <string name="img_gallery">Wählen Sie aus Galerie</string>
-    <string name="tap_for_image">Tippen sie hier, um ein bild einzufügen!</string>
+    <string name="img_gallery">Aus der Galerie wählen</string>
+    <string name="tap_for_image">Tippen Sie hier, um ein Bild einzufügen!</string>
+
+    <!-- Hint Alert -->
+    <string name="welcome">Willkommen</string>
+    <string name="welcome_text">Willkommen bei IziOzi! Damit Sie eine Taste einrichten können, schalte ich jetzt den Bearbeitungsmodus ein. Tippen Sie auf eine beliebige Taste, um zu beginnen. Wenn Sie fertig sind, schalten Sie den Bearbeitungsmodus aus, sperren Sie den Bildschirm über das Menü, und schon kann es losgehen! Weitere Informationen finden Sie auf iziozi.martinolessio.com.</string>
+
+    <!-- TTS strings -->
+    <string name="tts_notinitialized">Die Sprachausgabe ist noch nicht bereit!</string>
 
     <!-- Actions strings -->
     <string name="settings">Einstellungen</string>
-    <string name="edit_mode">Edit Mode</string>
+    <string name="edit_mode">Bearbeitungsmodus</string>
     <string name="scan_mode">Scan-Modus</string>
     <string name="save">Speichern</string>
-    <string name="about">Über</string>
+    <string name="about">Über IziOzi</string>
     <string name="exit">Beenden</string>
-    <string name="save_as">Speichern as</string>
+    <string name="save_as">Speichern unter</string>
     <string name="load">Laden</string>
     <string name="new_board">Neu</string>
+
+    <!-- Debugging strings -->
+    <string name="xml_save_fail">Die XML-Datei konnte nicht gespeichert werden!</string>
 
     <!-- Device interface lock -->
     <string name="lock">Sperren</string>
     <string name="unlock">Entsperren</string>
 
-    <string name="upgrade_in_progress">Upgrade in progress...</string>
-    <string name="export">Export</string>
-    <string name="export_error">An unexpected error has occurred during the board export!</string>
-    <string name="export_share_msg">Share board using:</string>
+    <plurals name="unlock_question">
+        <item quantity="one">Möchten Sie den Bildschirm wirklich entsperren?\n\nWählen Sie innerhalb von 1 Sekunde...</item>
+        <item quantity="other">Möchten Sie den Bildschirm wirklich entsperren?\n\nWählen Sie innerhalb von %d Sekunden...</item>
+    </plurals>
 
-    <string name="grant">Grant</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="send_mail">E-Mail senden...</string>
+    <string name="app_description">IziOzi ist eine App für Unterstützte Kommunikation. Sie ist Open Source, völlig kostenlos und wird ständig weiterentwickelt.\nHaben Sie Wünsche oder Vorschläge oder möchten Sie uns etwas mitteilen? Schreiben Sie uns über die Taste unten!\nEinige Funktionen wurden in Zusammenarbeit mit der Universität Ostpiemont entwickelt.\nWenn Sie dieses Projekt nützlich finden und uns helfen möchten, können Sie über die Taste am Ende der Seite spenden und so die Entwicklungskosten mittragen. Vielen Dank!</string>
+    <string name="image_missing">Bilder fehlen!</string>
+    <string name="image_missing_text">Die App lädt jetzt die fehlenden Dateien herunter. Bitte warten Sie, bis alle Bilder angezeigt werden.</string>
+    <string name="download_error">Fehler beim Herunterladen der Datei!</string>
+    <string name="image_save_error">Beim Speichern des Bildes ist ein Problem aufgetreten!</string>
+    <string name="warning">Achtung!</string>
+    <string name="no_picto_found">Keine Piktogramme gefunden!</string>
+    <string name="image_download_title">Bild wird heruntergeladen...</string>
+    <string name="download_text">Download läuft...</string>
+    <string name="please_wait">Bitte warten...</string>
+    <string name="search_in_progress">Suche läuft...</string>
+    <string name="request_error">Fehler bei der Anfrage!</string>
+    <string name="file_delete_warning">Möchten Sie die Datei %s wirklich löschen?</string>
+    <string name="insert_new_name">Geben Sie den neuen Dateinamen ein:</string>
+    <string name="now_recording">Aufnahme läuft!</string>
+    <string name="tap_to_stop_recording">Tippen Sie zum Beenden auf den Bildschirm!</string>
+    <string name="audio_file">Audiodatei: </string>
+    <string name="no_audio_file">Keine Audiodatei.</string>
+    <string name="board_enabled">Baumtafel</string>
+    <string name="edit_picto">Bild einrichten</string>
+    <string name="edit_board">Tafel einrichten</string>
+    <string name="file_already_exists">Eine Datei mit diesem Namen existiert bereits! Bitte wählen Sie einen anderen.</string>
+    <string name="delete_page_alert">Möchten Sie diese Seite wirklich löschen? Das kann nicht rückgängig gemacht werden!</string>
+    <string name="manage_boards">Tafeln verwalten</string>
+    <string name="new_board_alert">Achtung! Nicht gespeicherte Änderungen gehen verloren!</string>
 
+    <!-- Move mode -->
+    <string name="swap_board">Bilder tauschen</string>
+    <string name="move">Verschieben</string>
+    <string name="move_hint">Tippen Sie auf die Stelle, an die das Bild verschoben werden soll. Die beiden Bilder werden getauscht.</string>
+    <string name="delete_image">Bild löschen</string>
+    <string name="title_activity_iovideo_player">Video</string>
+    <string name="add_intent">App verknüpfen</string>
+    <string name="remove_intent">App entfernen</string>
+    <string name="application_name">App:</string>
+    <string name="no_application">Keine App ausgewählt.</string>
+    <string name="enable_swipe">Zum Umblättern wischen</string>
+    <string name="enable_giga_navigation">Große Navigationstasten</string>
+    <string name="tree_board">Baumtafel</string>
+    <string name="delete_image_alert">Möchten Sie dieses Bild wirklich löschen? Das kann nicht rückgängig gemacht werden!</string>
+    <string name="not_yet_implemented">Hoppla! An dieser Funktion arbeiten wir noch. Sie kommt bald!</string>
+    <string name="tree_alert_text">Die Baumtafel ist eine besondere Tafel innerhalb eines Bildes. Sie öffnet sich, wenn Sie auf dieses Bild tippen.</string>
+    <string name="disable">Deaktivieren</string>
+    <string name="set">Einrichten</string>
+    <string name="tts_unavailable">Die Sprachausgabe von Android ist nicht verfügbar. Bitte prüfen Sie die Systemeinstellungen.</string>
+    <string name="enable_label">Beschriftung anzeigen</string>
+
+    <string name="pdf_created">PDF erstellt!</string>
+    <string name="pdf_create_error">Beim Erstellen der PDF-Datei ist ein Fehler aufgetreten.</string>
+
+    <string name="feature_unavailable">Diese Funktion ist auf Ihrem Gerät nicht verfügbar.</string>
+
+    <string name="alert_dialog_exit">Möchten Sie die Seite wirklich verlassen? Ihre Änderungen werden nicht gespeichert.</string>
+
+    <!-- Other strings -->
+    <string name="save_done">Ihre Änderungen wurden gespeichert.</string>
+    <string name="audio_deleted">Audiodatei gelöscht</string>
+    <string name="ok">OK</string>
+
+    <!-- Strings related to the speech board activity -->
+    <string name="create_board_speech">Tafel per Spracheingabe</string>
+    <string name="downloading">Download läuft, bitte warten...</string>
+    <string name="speech_board_empty_images_title">Neue Tafel</string>
+    <string name="speech_board_empty_images">Die Tafel wurde nicht erstellt, weil keine Bilder heruntergeladen wurden.</string>
+    <string name="check_words">Wörter prüfen</string>
+    <string name="get_images">Bilder werden heruntergeladen</string>
+    <string name="no_images">Keine Bilder gefunden!</string>
+    <string name="create_pdf">PDF erstellen</string>
+    <string name="done">Fertig</string>
+    <string name="recreate">Wiederholen</string>
+    <string name="search_no_words">Wählen Sie mindestens ein Wort aus, um die Suche zu starten.</string>
+    <string name="speech_search_info">Wählen Sie die Wörter aus, die Sie behalten möchten.\n\nTippen Sie auf Wiederholen, um erneut zu diktieren und Wörter hinzuzufügen, oder auf Fertig, um die Suche zu starten.</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="speech_board_error">Schalten Sie zuerst den Bearbeitungsmodus ein.</string>
+
+    <string name="upgrade_in_progress">Aktualisierung läuft...</string>
+    <string name="export">Exportieren</string>
+    <string name="export_error">Beim Exportieren der Tafel ist ein unerwarteter Fehler aufgetreten!</string>
+    <string name="export_share_msg">Tafel teilen über:</string>
 
     <string name="application_unavailable">Diese App kann nicht geöffnet werden.</string>
     <string name="import_error">Diese Datei ist keine IziOzi-Tafel oder kann nicht gelesen werden.</string>
