@@ -32,8 +32,8 @@ android {
         // Android 5.0. AppCompat 1.7.x is the last line that supports it: 1.8 needs API 23.
         minSdk 21
         targetSdk 36
-        versionCode 400001
-        versionName '4.0.0-alpha1'
+        versionCode 400002
+        versionName '4.0.0-alpha2'
     }
 
     compileOptions {
