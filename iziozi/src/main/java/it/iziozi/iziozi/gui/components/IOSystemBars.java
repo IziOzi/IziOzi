@@ -53,9 +53,24 @@ public final class IOSystemBars {
             @NonNull
             @Override
             public WindowInsetsCompat onApplyWindowInsets(@NonNull View view, @NonNull WindowInsetsCompat windowInsets) {
-                Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()
+                int types = WindowInsetsCompat.Type.systemBars()
                         | WindowInsetsCompat.Type.displayCutout()
-                        | WindowInsetsCompat.Type.ime());
+                        | WindowInsetsCompat.Type.ime();
+                Insets insets = windowInsets.getInsets(types);
+                view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                // Not CONSUMED, or the content would not be told about the action bar
+                return new WindowInsetsCompat.Builder(windowInsets)
+                        .setInsets(types, Insets.NONE)
+                        .build();
+            }
+        });
+
+        // What is left for the content is the height of the action bar, which AppCompat adds
+        ViewCompat.setOnApplyWindowInsetsListener(activity.findViewById(android.R.id.content), new OnApplyWindowInsetsListener() {
+            @NonNull
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(@NonNull View view, @NonNull WindowInsetsCompat windowInsets) {
+                Insets insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
                 view.setPadding(insets.left, insets.top, insets.right, insets.bottom);
                 return WindowInsetsCompat.CONSUMED;
             }

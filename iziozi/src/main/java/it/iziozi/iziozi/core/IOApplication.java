@@ -47,11 +47,12 @@ public class IOApplication extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                IOSystemBars.keepContentVisible(activity);
             }
 
             @Override
             public void onActivityStarted(Activity activity) {
+                // Not earlier: the content view must be in place
+                IOSystemBars.keepContentVisible(activity);
             }
 
             @Override
