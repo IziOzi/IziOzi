@@ -185,10 +185,15 @@
     <string name="set">Configurar</string>
     <string name="tts_unavailable">La síntesis de voz de Android no está disponible. Revisa la configuración del sistema.</string>
     <string name="enable_label">Mostrar etiquetas</string>
-    <plurals name="scan_delay">
-        <item quantity="one">Barrido: %d segundo por casilla</item>
-        <item quantity="other">Barrido: %d segundos por casilla</item>
+    <string name="settings_board">Tablero</string>
+    <string name="settings_navigation">Navegación</string>
+    <string name="scan_delay">Pasar a la casilla siguiente cada</string>
+    <plurals name="seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
     </plurals>
+    <string name="decrease">Disminuir</string>
+    <string name="increase">Aumentar</string>
 
     <string name="pdf_created">¡PDF creado!</string>
     <string name="pdf_create_error">Se ha producido un error al crear el PDF.</string>

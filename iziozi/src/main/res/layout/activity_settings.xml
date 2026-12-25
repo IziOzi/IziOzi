@@ -1,0 +1,256 @@
+<!--
+  ~ Copyright (c) 2014 Martino Lessio -
+  ~ www.martinolessio.com
+  ~ martino [at] iziozi [dot] org
+  ~
+  ~
+  ~ This file is part of the IziOzi project.
+  ~
+  ~ IziOzi is free software:
+  ~ you can redistribute it and/or modify it under the terms of the GNU General Public
+  ~ License as published by the Free Software Foundation, either version 3 of the License,
+  ~ or (at your option) any later version.
+  ~
+  ~ IziOzi is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  ~ without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  ~ See the GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License along with IziOzi.
+  ~ If not, see http://www.gnu.org/licenses/.
+  -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/settings_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp">
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/settings_board" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <it.iziozi.iziozi.gui.components.IOBoardPreview
+                        android:id="@+id/board_preview"
+                        android:layout_width="0dp"
+                        android:layout_height="136dp"
+                        android:layout_marginRight="16dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/settings_preview"
+                        android:padding="6dp" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SettingsText"
+                            android:text="@string/rows" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/rows_less"
+                                style="@style/SettingsStepper"
+                                android:contentDescription="@string/decrease"
+                                android:text="−" />
+
+                            <TextView
+                                android:id="@+id/numRowsLbl"
+                                style="@style/SettingsValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minWidth="36dp" />
+
+                            <Button
+                                android:id="@+id/rows_more"
+                                style="@style/SettingsStepper"
+                                android:contentDescription="@string/increase"
+                                android:text="+" />
+
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/SettingsText"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/cols" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/cols_less"
+                                style="@style/SettingsStepper"
+                                android:contentDescription="@string/decrease"
+                                android:text="−" />
+
+                            <TextView
+                                android:id="@+id/numColsLbl"
+                                style="@style/SettingsValue"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:minWidth="36dp" />
+
+                            <Button
+                                android:id="@+id/cols_more"
+                                style="@style/SettingsStepper"
+                                android:contentDescription="@string/increase"
+                                android:text="+" />
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/bordersCheckbox"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/show_borders" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/label_checkbox"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/enable_label" />
+
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/settings_navigation" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/swipe_checkbox"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/enable_swipe" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/bignav_checkbox"
+                    style="@style/SettingsSwitch"
+                    android:text="@string/enable_giga_navigation" />
+
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/scan_mode" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <TextView
+                    style="@style/SettingsText"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/scan_delay" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/scan_less"
+                        style="@style/SettingsStepper"
+                        android:contentDescription="@string/decrease"
+                        android:text="−" />
+
+                    <TextView
+                        android:id="@+id/scanDelayLbl"
+                        style="@style/SettingsValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minWidth="112dp" />
+
+                    <Button
+                        android:id="@+id/scan_more"
+                        style="@style/SettingsStepper"
+                        android:contentDescription="@string/increase"
+                        android:text="+" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <TextView
+                style="@style/SettingsSection"
+                android:text="@string/language" />
+
+            <LinearLayout style="@style/SettingsCard">
+
+                <Spinner
+                    android:id="@+id/spinner_lang"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/language"
+                    android:minHeight="48dp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/settings_line" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="8dp">
+
+        <Button
+            style="@style/SettingsAction"
+            android:background="?attr/selectableItemBackground"
+            android:onClick="cancel"
+            android:text="@string/cancel" />
+
+        <Button
+            android:id="@+id/settings_apply"
+            style="@style/SettingsAction"
+            android:background="@drawable/settings_apply"
+            android:onClick="apply"
+            android:text="@string/apply" />
+
+    </LinearLayout>
+
+</LinearLayout>

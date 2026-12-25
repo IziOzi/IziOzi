@@ -121,7 +121,7 @@
     <string name="btn_inserttext">Inserire il testo da pronunciare:</string>
     <string name="rows">Righe:</string>
     <string name="cols">Colonne:</string>
-    <string name="show_borders">Mostra margini</string>
+    <string name="show_borders">Mostra bordi</string>
     <string name="preview">Anteprima</string>
     <string name="set_image">Imposta immagine</string>
     <string name="img_search">Cerca sul database</string>
@@ -206,7 +206,7 @@
     <string name="remove_intent">Rimuovi applicazione</string>
     <string name="application_name">App:</string>
     <string name="no_application">Nessuna app selezionata.</string>
-    <string name="enable_swipe">Swipe per cambiare pagina</string>
+    <string name="enable_swipe">Scorri col dito per cambiare pagina</string>
     <string name="enable_giga_navigation">Pulsanti di navigazione grandi</string>
     <string name="tree_board">Tavola ad albero</string>
     <string name="delete_image_alert">Sei sicuro di voler eliminare questa immagine? L\'operazione sarà definitiva!</string>
@@ -222,10 +222,15 @@
     <string name="language">Lingua</string>
     <string name="finish">Fine</string>
     <string name="enable_label">Mostra etichette</string>
-    <plurals name="scan_delay">
-        <item quantity="one">Scansione: %d secondo per cella</item>
-        <item quantity="other">Scansione: %d secondi per cella</item>
+    <string name="settings_board">Tavola</string>
+    <string name="settings_navigation">Navigazione</string>
+    <string name="scan_delay">Passa alla cella successiva ogni</string>
+    <plurals name="seconds">
+        <item quantity="one">%d secondo</item>
+        <item quantity="other">%d secondi</item>
     </plurals>
+    <string name="decrease">Diminuisci</string>
+    <string name="increase">Aumenta</string>
 
     <!-- Strings related to the speech board activity -->
     <string name="create_board_speech">Tavola da input vocale</string>

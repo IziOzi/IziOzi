@@ -128,7 +128,7 @@
     <string name="app_name">IziOzi</string>
     <string name="btn_inserttext">Enter the text to say:</string>
     <string name="rows">Rows:</string>
-    <string name="cols">Cols:</string>
+    <string name="cols">Columns:</string>
     <string name="show_borders">Show borders</string>
     <string name="preview">Preview</string>
     <string name="set_image">Set image</string>
@@ -218,11 +218,16 @@
     <string name="disable">Disable</string>
     <string name="set">Set</string>
     <string name="tts_unavailable">Android text to speech(TTS) is unavailable. Please check your system settings.</string>
-    <string name="enable_label">Show label</string>
-    <plurals name="scan_delay">
-        <item quantity="one">Scanning: %d second per cell</item>
-        <item quantity="other">Scanning: %d seconds per cell</item>
+    <string name="enable_label">Show labels</string>
+    <string name="settings_board">Board</string>
+    <string name="settings_navigation">Navigation</string>
+    <string name="scan_delay">Move to the next cell every</string>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
     </plurals>
+    <string name="decrease">Decrease</string>
+    <string name="increase">Increase</string>
 
     <string name="pdf_created">Done creating PDF</string>
     <string name="pdf_create_error">There was an error while attempting to create the PDF.</string>

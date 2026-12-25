@@ -26,4 +26,13 @@
     <color name="white">#ffffffff</color>
     <color name="black">#000000</color>
 
+    <!-- Settings: the orange is the one of the tutorial -->
+    <color name="settings_background">#F3F1EE</color>
+    <color name="settings_line">#DDDAD5</color>
+    <color name="settings_text">#222222</color>
+    <color name="settings_accent">#F59400</color>
+    <color name="settings_accent_light">#FFE3B8</color>
+    <color name="settings_accent_dark">#D98200</color>
+    <color name="settings_section">#8F5200</color>
+
 </resources>

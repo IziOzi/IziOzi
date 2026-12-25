@@ -50,14 +50,11 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
-import android.widget.SeekBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -129,6 +126,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
     * Scan Mode vars
     * */
     int mActualScanIndex = 0;
+    private int mShownLanguage;
     private Handler scanModeHandler = null;
     private Runnable scanModeRunnable = null;
     private int mScanModeMaxIndex;
@@ -179,10 +177,10 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
 
     private static final int SPEECH_RECOGNIZER_CODE = 2;
     private static final int REMOTE_IMAGE_SEARCH_CODE = 3;
+    static final int SETTINGS_CODE = 4;
 
     private boolean showTutorial;
 
-    private int newRows, newCols;
 
     private RelativeLayout mainNavContainer;
 
@@ -191,6 +189,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        mShownLanguage = IOLanguage.getSelection(this);
 
         setContentView(R.layout.activity_board);
 
@@ -1103,157 +1102,10 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                 break;
 
             case R.id.action_settings: {
-                AlertDialog.Builder builder = new AlertDialog.Builder(this);
-                LayoutInflater inflater = getLayoutInflater();
-
-                View layoutView = inflater.inflate(R.layout.settings_layout, null);
-
-                Integer rows = mActualLevel.getBoardAtIndex(mActualIndex).getRows();
-                Integer columns = mActualLevel.getBoardAtIndex(mActualIndex).getCols();
-
-                final CheckBox bordersCheckbox = (CheckBox) layoutView.findViewById(R.id.bordersCheckbox);
-                final CheckBox swipeCheckbox = (CheckBox) layoutView.findViewById(R.id.swipe_checkbox);
-                final CheckBox bigNavCheckbox = (CheckBox) layoutView.findViewById(R.id.bignav_checkbox);
-
-                final Spinner spinnerLang = (Spinner) layoutView.findViewById(R.id.spinner_lang);
-
-                final ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(this,
-                        R.array.languages_array, R.layout.spinner_textview);
-                spinnerAdapter.setDropDownViewResource(R.layout.spinner_textview);
-                spinnerLang.setAdapter(spinnerAdapter);
-                final int langSelection = IOLanguage.getSelection(this);
-                spinnerLang.setSelection(langSelection);
-
-                final CheckBox labelsCheckbox = (CheckBox) layoutView.findViewById(R.id.label_checkbox);
-
-
-                bordersCheckbox.setChecked(IOConfiguration.getShowBorders());
-                swipeCheckbox.setChecked(IOConfiguration.isSwipeEnabled());
-                bigNavCheckbox.setChecked(IOConfiguration.isBigNavigation());
-                labelsCheckbox.setChecked(IOConfiguration.isShowLabels());
-
-                final SeekBar seekScanDelay = (SeekBar) layoutView.findViewById(R.id.seekScanDelay);
-                final TextView scanDelayLbl = (TextView) layoutView.findViewById(R.id.scanDelayLbl);
-
-                seekScanDelay.setMax(IOScanDelay.MAX_SECONDS - IOScanDelay.MIN_SECONDS);
-                seekScanDelay.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar seekBar) {
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar seekBar) {
-                    }
-
-                    @Override
-                    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                        int seconds = progress + IOScanDelay.MIN_SECONDS;
-                        scanDelayLbl.setText(getResources().getQuantityString(R.plurals.scan_delay, seconds, seconds));
-                    }
-                });
-                int scanDelay = IOScanDelay.getSeconds(this);
-                scanDelayLbl.setText(getResources().getQuantityString(R.plurals.scan_delay, scanDelay, scanDelay));
-                seekScanDelay.setProgress(scanDelay - IOScanDelay.MIN_SECONDS);
-
-                builder.setTitle(getResources().getString(R.string.settings))
-                        .setView(layoutView)
-                        .setPositiveButton(getResources().getString(R.string.apply), new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-
-                                if (newCols == 0)
-                                    newCols++;
-                                if (newRows == 0)
-                                    newRows++;
-
-                                mActualLevel.getBoardAtIndex(mActualIndex).setCols(newCols);
-                                mActualLevel.getBoardAtIndex(mActualIndex).setRows(newRows);
-
-                                IOConfiguration.setShowBorders(bordersCheckbox.isChecked());
-                                IOConfiguration.setSwipeEnabled(swipeCheckbox.isChecked());
-                                IOConfiguration.setBigNavigation(bigNavCheckbox.isChecked());
-                                IOConfiguration.setShowLabels(labelsCheckbox.isChecked());
-                                IOScanDelay.setSeconds(IOBoardActivity.this, seekScanDelay.getProgress() + IOScanDelay.MIN_SECONDS);
-
-                                refreshView();
-
-                                if (spinnerLang.getSelectedItemPosition() != langSelection) {
-                                    IOLanguage.setSelection(IOBoardActivity.this, spinnerLang.getSelectedItemPosition());
-                                    // The board is read again from the file
-                                    saveBoard(null);
-                                    recreate();
-                                }
-                            }
-                        })
-                        .setNegativeButton(getResources().getString(R.string.cancel), new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                Log.d("dialog", "dismiss and discard");
-                            }
-                        });
-
-                SeekBar sRows = (SeekBar) layoutView.findViewById(R.id.seekRows);
-                SeekBar sCols = (SeekBar) layoutView.findViewById(R.id.seekCols);
-
-
-                final TextView rowsLbl = (TextView) layoutView.findViewById(R.id.numRowsLbl);
-                final TextView colsLbl = (TextView) layoutView.findViewById(R.id.numColsLbl);
-
-                sRows.setProgress(rows);
-                sCols.setProgress(columns);
-
-                newRows = rows;
-                newCols = columns;
-
-                rowsLbl.setText("" + rows);
-                colsLbl.setText("" + columns);
-
-                sRows.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar seekBar) {
-                        if (seekBar.getProgress() == 0)
-                            seekBar.setProgress(1);
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar seekBar) {
-
-                    }
-
-                    @Override
-                    public void onProgressChanged(SeekBar seekBar, int progress,
-                                                  boolean fromUser) {
-                        Log.d("seeking", "seek rows " + progress);
-                        newRows = progress;
-                        rowsLbl.setText("" + progress);
-                    }
-                });
-
-                sCols.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar seekBar) {
-                        if (seekBar.getProgress() == 0)
-                            seekBar.setProgress(1);
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar seekBar) {
-
-                    }
-
-                    @Override
-                    public void onProgressChanged(SeekBar seekBar, int progress,
-                                                  boolean fromUser) {
-                        Log.d("seeking", "seek cols " + progress);
-                        newCols = progress;
-                        colsLbl.setText("" + progress);
-                    }
-                });
-
-                builder.create().show();
+                IOBoard board = mActualLevel.getBoardAtIndex(mActualIndex);
+                startActivityForResult(new Intent(this, IOSettingsActivity.class)
+                        .putExtra(IOSettingsActivity.ROWS, board.getRows())
+                        .putExtra(IOSettingsActivity.COLS, board.getCols()), SETTINGS_CODE);
                 break;
             }
 
@@ -2017,6 +1869,18 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
 
                 button.setAudioFile(audioFile);
                 button.setVideoFile(videoFile);
+
+            } else if (requestCode == SETTINGS_CODE) {
+                IOBoard board = mActualLevel.getBoardAtIndex(mActualIndex);
+                board.setRows(data.getIntExtra(IOSettingsActivity.ROWS, board.getRows()));
+                board.setCols(data.getIntExtra(IOSettingsActivity.COLS, board.getCols()));
+                refreshView();
+
+                if (IOLanguage.getSelection(this) != mShownLanguage) {
+                    // The board is read again from the file
+                    saveBoard(null);
+                    recreate();
+                }
 
             } else if (requestCode == SPEECH_RECOGNIZER_CODE) {
                 // Parse the resulting strings

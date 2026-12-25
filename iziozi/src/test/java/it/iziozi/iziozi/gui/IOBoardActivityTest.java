@@ -28,6 +28,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Context;
@@ -36,7 +37,7 @@ import android.net.Uri;
 import android.os.Looper;
 import android.speech.RecognizerIntent;
 import android.view.View;
-import android.widget.SeekBar;
+import android.widget.TextView;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.Before;
@@ -45,9 +46,9 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
-import org.robolectric.shadows.ShadowDialog;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -160,11 +161,10 @@ public class IOBoardActivityTest {
         IOBoardActivity activity = Robolectric.buildActivity(IOBoardActivity.class).setup().get();
         assertEquals(5, IOScanDelay.getSeconds(activity));
 
-        shadowOf(activity).clickMenuItem(R.id.action_settings);
-        AlertDialog settings = (AlertDialog) ShadowDialog.getLatestDialog();
-        ((SeekBar) settings.findViewById(R.id.seekScanDelay)).setProgress(1);
-        settings.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+        ActivityController<IOSettingsActivity> settings = openSettings(activity);
+        for (int i = 0; i < 3; i++)
+            settings.get().findViewById(R.id.scan_less).performClick();
+        settings.get().findViewById(R.id.settings_apply).performClick();
         assertEquals(2, IOScanDelay.getSeconds(activity));
 
         shadowOf(activity).clickMenuItem(R.id.scanMode);
@@ -172,6 +172,50 @@ public class IOBoardActivityTest {
         int before = activity.mActualScanIndex;
         shadowOf(Looper.getMainLooper()).idleFor(200, TimeUnit.MILLISECONDS);
         assertNotEquals(before, activity.mActualScanIndex);
+    }
+
+    @Test
+    @Config(sdk = {23, 36})
+    public void settingsChangeTheBoardOnlyWhenApplied() {
+        IOBoardActivity activity = Robolectric.buildActivity(IOBoardActivity.class).setup().get();
+        IOConfiguration.setShowLabels(false);
+
+        ActivityController<IOSettingsActivity> settings = openSettings(activity);
+        assertEquals("2", text(settings, R.id.numRowsLbl));
+        assertEquals("3", text(settings, R.id.numColsLbl));
+        settings.get().findViewById(R.id.rows_less).performClick();
+        assertFalse(settings.get().findViewById(R.id.rows_less).isEnabled());
+        settings.get().findViewById(R.id.cols_more).performClick();
+        settings.get().findViewById(R.id.label_checkbox).performClick();
+
+        // The choices survive the rotation of the screen
+        settings.recreate();
+        assertEquals("1", text(settings, R.id.numRowsLbl));
+        assertEquals("4", text(settings, R.id.numColsLbl));
+        assertFalse(IOConfiguration.isShowLabels());
+
+        settings.get().findViewById(R.id.settings_apply).performClick();
+        assertTrue(IOConfiguration.isShowLabels());
+        Intent result = shadowOf(settings.get()).getResultIntent();
+        assertEquals(1, result.getIntExtra(IOSettingsActivity.ROWS, 0));
+        assertEquals(4, result.getIntExtra(IOSettingsActivity.COLS, 0));
+
+        activity.onActivityResult(IOBoardActivity.SETTINGS_CODE, Activity.RESULT_OK, result);
+        ActivityController<IOSettingsActivity> again = openSettings(activity);
+        assertEquals("1", text(again, R.id.numRowsLbl));
+        assertEquals("4", text(again, R.id.numColsLbl));
+        IOConfiguration.setShowLabels(false);
+    }
+
+    private static ActivityController<IOSettingsActivity> openSettings(Activity activity) {
+        shadowOf(activity).clickMenuItem(R.id.action_settings);
+        Intent intent = shadowOf(activity).getNextStartedActivityForResult().intent;
+        assertEquals(IOSettingsActivity.class.getName(), intent.getComponent().getClassName());
+        return Robolectric.buildActivity(IOSettingsActivity.class, intent).setup();
+    }
+
+    private static String text(ActivityController<IOSettingsActivity> settings, int id) {
+        return ((TextView) settings.get().findViewById(id)).getText().toString();
     }
 
     @Test

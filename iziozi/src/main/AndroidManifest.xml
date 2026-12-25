@@ -116,6 +116,11 @@
                 android:resource="@xml/searchable" />
         </activity>
         <activity
+            android:name=".gui.IOSettingsActivity"
+            android:exported="false"
+            android:label="@string/settings"
+            android:theme="@style/SettingsTheme" />
+        <activity
             android:name=".gui.IOAboutActivity"
             android:exported="false"
             android:label="@string/app_name"
