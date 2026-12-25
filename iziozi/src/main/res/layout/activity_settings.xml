@@ -249,7 +249,7 @@
             style="@style/SettingsAction"
             android:background="@drawable/settings_apply"
             android:onClick="apply"
-            android:text="@string/apply" />
+            android:text="@string/save" />
 
     </LinearLayout>
 

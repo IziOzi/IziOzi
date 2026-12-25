@@ -22,12 +22,16 @@
 package it.iziozi.iziozi.core;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -69,5 +73,46 @@ public class IOPictogramClientTest {
         assertEquals(Integer.valueOf(2), pictograms.get(0).getId());
         assertEquals(Integer.valueOf(3), pictograms.get(1).getId());
         assertEquals(Integer.valueOf(1), pictograms.get(2).getId());
+    }
+
+    @Test
+    public void phrasesFindTheClosestPictogramFirst() throws Exception {
+        List<IOPictogram> pictograms = IOPictogramClient.parse("[{\"_id\":1,\"keywords\":[{\"keyword\":\"mani alla pancia\"}]},"
+                + "{\"_id\":2,\"keywords\":[{\"keyword\":\"mal di stomaco\"},{\"keyword\":\"mal di pancia\"}]},"
+                + "{\"_id\":3,\"keywords\":[{\"keyword\":\"casa vacanza\"}]}]", "mi fa male la pancia", Locale.ITALY);
+
+        assertEquals(Integer.valueOf(2), pictograms.get(0).getId());
+        assertEquals("Mal di pancia", pictograms.get(0).getDescription());
+        assertEquals(Integer.valueOf(3), pictograms.get(2).getId());
+    }
+
+    @Test
+    public void negativePhrasesOfferTheCrossedPictogram() throws Exception {
+        String hunger = "[{\"_id\":7272,\"keywords\":[{\"keyword\":\"avere fame\"},{\"keyword\":\"fame\"}]}]";
+        String unwanted = "[{\"_id\":6156,\"keywords\":[{\"keyword\":\"non volere\"}]}]";
+
+        List<IOPictogram> pictograms = IOPictogramClient.addCrossed(
+                IOPictogramClient.parse(hunger, "non ho fame", Locale.ITALY), "non ho fame",
+                IOPictogramClient.parse(hunger, "ho fame", Locale.ITALY), "ho fame", "non ho fame", Locale.ITALY);
+
+        assertEquals(2, pictograms.size());
+        assertEquals("Non ho fame", pictograms.get(0).getDescription());
+        assertTrue(IOPictogramCross.isIn(pictograms.get(0).getUrl()));
+        assertNotEquals(pictograms.get(0).getFilePath(), pictograms.get(1).getFilePath());
+        assertFalse(IOPictogramCross.isIn(pictograms.get(1).getUrl()));
+
+        // What already says "not" must not be crossed
+        assertEquals(0, IOPictogramClient.addCrossed(new ArrayList<IOPictogram>(), "non voglio",
+                IOPictogramClient.parse(unwanted, "voglio", Locale.ITALY), "voglio", "non voglio", Locale.ITALY).size());
+    }
+
+    @Test
+    public void negationIsKnownInEveryLanguage() {
+        assertEquals("ho fame", IOPhrase.withoutNegation("Non ho fame", Locale.ITALY));
+        assertEquals("i am hungry", IOPhrase.withoutNegation("I am not hungry", Locale.US));
+        assertEquals("tengo hambre", IOPhrase.withoutNegation("No tengo hambre", new Locale("es")));
+        assertEquals("ich habe hunger", IOPhrase.withoutNegation("Ich habe keinen Hunger", Locale.GERMANY));
+        assertEquals("je ai faim", IOPhrase.withoutNegation(IOPictogramClient.expandApostrophes("Je n'ai pas faim", Locale.FRANCE), Locale.FRANCE));
+        assertFalse(IOPhrase.isNegative("nonna", Locale.ITALY));
     }
 }

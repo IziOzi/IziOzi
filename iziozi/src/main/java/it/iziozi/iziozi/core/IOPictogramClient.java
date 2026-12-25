@@ -21,6 +21,8 @@
 
 package it.iziozi.iziozi.core;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
@@ -39,8 +41,12 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -63,6 +69,8 @@ public final class IOPictogramClient {
     private static final String SEARCH_URL = "https://api.arasaac.org/v1/pictograms/";
     private static final String IMAGE_URL = "https://static.arasaac.org/pictograms/%1$d/%1$d_500.png";
 
+    private static final int MAX_CROSSED = 6;
+
     private static final int CONNECT_TIMEOUT = 15000;
     private static final int READ_TIMEOUT = 30000;
 
@@ -82,12 +90,21 @@ public final class IOPictogramClient {
             public List<IOPictogram> run() throws Exception {
                 String text = query.trim().replace('\u2019', '\'');
                 List<IOPictogram> pictograms = request(text, locale);
+                if (startsWithExactMatch(pictograms, text))
+                    return pictograms;
 
                 String simplified = expandApostrophes(text, locale);
-                boolean exactMatch = !pictograms.isEmpty() && isExactMatch(pictograms.get(0), text);
-                if (simplified.equals(text) || exactMatch)
-                    return pictograms;
-                return request(simplified, locale);
+                if (!simplified.equals(text)) {
+                    pictograms = request(simplified, locale);
+                    if (startsWithExactMatch(pictograms, simplified))
+                        return pictograms;
+                }
+
+                // Few pictograms say "not": the others can be crossed
+                String positive = IOPhrase.withoutNegation(simplified, locale);
+                if (positive.length() > 0 && IOPhrase.isNegative(simplified, locale))
+                    pictograms = addCrossed(pictograms, simplified, request(positive, locale), positive, text, locale);
+                return pictograms;
             }
         }, callback);
     }
@@ -138,8 +155,52 @@ public final class IOPictogramClient {
         return result.toString();
     }
 
-    private static boolean isExactMatch(IOPictogram pictogram, String query) {
-        return query.equalsIgnoreCase(pictogram.getDescription().replace('\u2019', '\''));
+    private static boolean startsWithExactMatch(List<IOPictogram> pictograms, String query) {
+        return !pictograms.isEmpty()
+                && query.equalsIgnoreCase(pictograms.get(0).getDescription().replace('\u2019', '\''));
+    }
+
+    /**
+     * Adds the crossed version of the best pictograms of the opposite phrase, titled with the words
+     * of the user. All together they stay sorted by how close they are to what was asked.
+     */
+    static List<IOPictogram> addCrossed(List<IOPictogram> pictograms, String query,
+                                        List<IOPictogram> opposites, String positive,
+                                        String title, Locale locale) {
+        final Map<IOPictogram, Double> scores = new IdentityHashMap<>();
+        List<IOPictogram> result = new ArrayList<>();
+
+        for (IOPictogram opposite : opposites) {
+            if (result.size() == MAX_CROSSED)
+                break;
+            if (IOPhrase.isNegative(opposite.getDescription(), locale))
+                continue;
+
+            IOPictogram crossed = new IOPictogram();
+            crossed.setId(opposite.getId());
+            crossed.setFilePath("crossed_" + opposite.getFilePath());
+            crossed.setUrl(IOPictogramCross.addTo(opposite.getUrl()));
+            crossed.setDescription(capitalize(title, locale));
+            scores.put(crossed, IOPhrase.similarity(positive, opposite.getDescription(), locale));
+            result.add(crossed);
+        }
+        for (IOPictogram pictogram : pictograms) {
+            scores.put(pictogram, IOPhrase.similarity(query, pictogram.getDescription(), locale));
+            result.add(pictogram);
+        }
+
+        sort(result, scores);
+        return result;
+    }
+
+    private static void sort(List<IOPictogram> pictograms, final Map<IOPictogram, Double> scores) {
+        // The order of the service stays among those with the same score
+        Collections.sort(pictograms, new Comparator<IOPictogram>() {
+            @Override
+            public int compare(IOPictogram first, IOPictogram second) {
+                return Double.compare(scores.get(second), scores.get(first));
+            }
+        });
     }
 
     /**
@@ -163,6 +224,8 @@ public final class IOPictogramClient {
                     } finally {
                         out.close();
                     }
+                    if (IOPictogramCross.isIn(url))
+                        cross(partial);
                     if (!partial.renameTo(target))
                         throw new IOException("Unable to save " + target);
                     return target;
@@ -174,11 +237,23 @@ public final class IOPictogramClient {
         }, callback);
     }
 
+    private static void cross(File image) throws IOException {
+        Bitmap pictogram = BitmapFactory.decodeFile(image.getPath());
+        if (pictogram == null)
+            throw new IOException("Unable to read " + image);
+
+        OutputStream out = new FileOutputStream(image);
+        try {
+            IOPictogramCross.draw(pictogram).compress(Bitmap.CompressFormat.PNG, 100, out);
+        } finally {
+            out.close();
+        }
+    }
+
     static List<IOPictogram> parse(String json, String query, Locale locale) throws JSONException {
         JSONArray response = new JSONArray(json);
         List<IOPictogram> pictograms = new ArrayList<>(response.length());
-        // The pictograms of that very word go first, whatever the order of the service
-        int exactMatches = 0;
+        Map<IOPictogram, Double> scores = new IdentityHashMap<>();
 
         for (int i = 0; i < response.length(); i++) {
             JSONObject item = response.getJSONObject(i);
@@ -188,30 +263,31 @@ public final class IOPictogramClient {
             pictogram.setId(id);
             pictogram.setFilePath("arasaac_" + id + ".png");
             pictogram.setUrl(String.format(Locale.US, IMAGE_URL, id));
-            pictogram.setDescription(capitalize(bestKeyword(item.optJSONArray("keywords"), query), locale));
-            if (isExactMatch(pictogram, query))
-                pictograms.add(exactMatches++, pictogram);
-            else
-                pictograms.add(pictogram);
+            pictogram.setDescription(capitalize(bestKeyword(item.optJSONArray("keywords"), query, locale), locale));
+            pictograms.add(pictogram);
+            scores.put(pictogram, IOPhrase.similarity(query, pictogram.getDescription(), locale));
         }
 
+        sort(pictograms, scores);
         return pictograms;
     }
 
     /**
-     * A pictogram has several keywords: prefer the one the user was looking for.
+     * A pictogram has several keywords: prefer the one closest to what the user was looking for.
      */
-    private static String bestKeyword(JSONArray keywords, String query) {
-        String first = null;
+    private static String bestKeyword(JSONArray keywords, String query, Locale locale) {
+        String best = query;
+        double bestSimilarity = -1;
         for (int i = 0; keywords != null && i < keywords.length(); i++) {
             JSONObject entry = keywords.optJSONObject(i);
             String keyword = entry != null ? entry.optString("keyword") : "";
-            if (keyword.replace('\u2019', '\'').equalsIgnoreCase(query))
-                return keyword;
-            if (first == null && keyword.length() > 0)
-                first = keyword;
+            double similarity = IOPhrase.similarity(query, keyword, locale);
+            if (keyword.length() > 0 && similarity > bestSimilarity) {
+                best = keyword;
+                bestSimilarity = similarity;
+            }
         }
-        return first != null ? first : query;
+        return best;
     }
 
     private static String capitalize(String text, Locale locale) {

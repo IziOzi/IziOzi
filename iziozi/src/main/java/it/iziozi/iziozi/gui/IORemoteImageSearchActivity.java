@@ -22,14 +22,18 @@
 package it.iziozi.iziozi.gui;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.RequestBuilder;
+import com.bumptech.glide.load.resource.bitmap.FitCenter;
 import it.iziozi.iziozi.core.IOLanguage;
 import it.iziozi.iziozi.core.IOPictogramClient;
+import it.iziozi.iziozi.core.IOPictogramCross;
 import android.app.Activity;
 import android.app.ProgressDialog;
 import android.app.SearchManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -236,10 +240,12 @@ public class IORemoteImageSearchActivity extends IOActivity {
 
             IOPictogram pictogram = mPictograms.get(position);
 
-            Glide.with(IORemoteImageSearchActivity.this)
-                    .load(pictogram.getUrl())
-                    .fitCenter()
-                    .into(imageView);
+            RequestBuilder<Drawable> image = Glide.with(IORemoteImageSearchActivity.this).load(pictogram.getUrl());
+            if (IOPictogramCross.isIn(pictogram.getUrl()))
+                image = image.transform(new FitCenter(), new IOPictogramCross());
+            else
+                image = image.fitCenter();
+            image.into(imageView);
 
             Log.d("pictogram debug", pictogram.getUrl());
 
