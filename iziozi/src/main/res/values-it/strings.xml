@@ -260,4 +260,13 @@
     <string name="save_done">Le modifiche sono state salvate.</string>
     <string name="audio_deleted">Audio cancellato</string>
     <string name="ok">OK</string>
+
+    <!-- Cells with more than one symbol -->
+    <string name="symbol_add">Aggiungi un simbolo</string>
+    <string name="symbol_number">Simbolo %d</string>
+    <string name="symbol_change">Cambia simbolo</string>
+    <string name="symbol_before">Sposta prima</string>
+    <string name="symbol_after">Sposta dopo</string>
+    <string name="symbol_remove">Togli simbolo</string>
+    <string name="symbol_limit">Una cella può contenere al massimo %d simboli. Toccane uno per cambiarlo.</string>
 </resources>

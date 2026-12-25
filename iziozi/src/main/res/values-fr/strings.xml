@@ -231,4 +231,13 @@
     <string name="application_unavailable">Impossible d\'ouvrir cette application.</string>
     <string name="import_error">Ce fichier n\'est pas un tableau IziOzi ou il est illisible.</string>
     <string name="audio_record_error">Enregistrement impossible : vérifiez l\'autorisation du micro.</string>
+
+    <!-- Cells with more than one symbol -->
+    <string name="symbol_add">Ajouter un symbole</string>
+    <string name="symbol_number">Symbole %d</string>
+    <string name="symbol_change">Changer le symbole</string>
+    <string name="symbol_before">Déplacer avant</string>
+    <string name="symbol_after">Déplacer après</string>
+    <string name="symbol_remove">Retirer le symbole</string>
+    <string name="symbol_limit">Une case peut contenir jusqu\'à %d symboles. Appuyez sur l\'un d\'eux pour le changer.</string>
 </resources>

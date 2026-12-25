@@ -35,6 +35,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.io.File;
+import java.util.Arrays;
 
 import it.iziozi.iziozi.helpers.IOHelper;
 
@@ -66,6 +67,7 @@ public class IOConfigurationTest {
         IOSpeakableImageButton button = new IOSpeakableImageButton();
         button.setSentence("Voglio andare a casa");
         button.setmImageFile(image.toString());
+        button.setSymbols(Arrays.asList(new File(mBoards, "scuola/images/andare.png").toString(), image.toString()));
         button.setIsMatrioska(true);
         button.getLevel().getBoardAtIndex(0).setCols(5);
         IOBoard board = new IOBoard();
@@ -86,6 +88,7 @@ public class IOConfigurationTest {
         IOSpeakableImageButton loadedButton = loaded.getLevel().getBoardAtIndex(0).getButtons().get(0);
         assertEquals("Voglio andare a casa", loadedButton.getSentence());
         assertEquals(image.toString(), loadedButton.getmImageFile());
+        assertEquals(Arrays.asList(new File(mBoards, "scuola/images/andare.png").toString(), image.toString()), loadedButton.getSymbols());
         assertEquals(Integer.valueOf(5), loadedButton.getLevel().getBoardAtIndex(0).getCols());
         assertTrue(IOConfiguration.isShowLabels());
         assertFalse(IOConfiguration.getShowBorders());
@@ -104,6 +107,7 @@ public class IOConfigurationTest {
         IOBoard board = loaded.getLevel().getBoardAtIndex(0);
         assertEquals(Integer.valueOf(2), board.getCols());
         assertEquals("ciao", board.getButtons().get(0).getSentence());
+        assertTrue(board.getButtons().get(0).getSymbols().isEmpty());
     }
 
     @Test

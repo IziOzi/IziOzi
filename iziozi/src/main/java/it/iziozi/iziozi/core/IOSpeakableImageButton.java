@@ -40,6 +40,8 @@ import org.simpleframework.xml.Element;
 import org.simpleframework.xml.Root;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 import it.iziozi.iziozi.helpers.IOHelper;
 
@@ -55,6 +57,14 @@ public class IOSpeakableImageButton extends ImageButton {
     @SerializedName("imageFile")
     @Expose
     private String mImageFile = "";
+
+    /*
+    * The symbols that were put together in the image, when there is more than one. The image is
+    * enough to show the cell: these are needed to edit it.
+    * */
+    @SerializedName("symbols")
+    @Expose
+    private List<String> mSymbols = new ArrayList<String>();
 
     @Element(required = false)
     @SerializedName("audioFile")
@@ -223,6 +233,22 @@ public class IOSpeakableImageButton extends ImageButton {
 
     public void setmImageFile(String mImageFile) {
         this.mImageFile = toMediaReference(mImageFile, "images");
+    }
+
+    public List<String> getSymbols() {
+        List<String> symbols = new ArrayList<String>();
+        // Gson leaves null when the file says so
+        if (mSymbols != null) {
+            for (String symbol : mSymbols)
+                symbols.add(resolveMediaFile(symbol, "images"));
+        }
+        return symbols;
+    }
+
+    public void setSymbols(List<String> symbols) {
+        mSymbols = new ArrayList<String>();
+        for (String symbol : symbols)
+            mSymbols.add(toMediaReference(symbol, "images"));
     }
 
     public String getmTitle() {

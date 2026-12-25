@@ -165,6 +165,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
     public static final int CREATE_BUTTON_CODE = 8001;
 
     public static final String BUTTON_IMAGE_FILE = "button_image_file";
+    public static final String BUTTON_SYMBOLS = "button_symbols";
     public static final String BUTTON_TITLE = "button_title";
     public static final String BUTTON_TEXT = "button_text";
     public static final String BUTTON_INDEX = "button_index";
@@ -858,7 +859,9 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                         cIntent.putExtra(BUTTON_TEXT, spkBtn.getSentence());
                         cIntent.putExtra(BUTTON_TITLE, spkBtn.getmTitle());
                         cIntent.putExtra(BUTTON_IMAGE_FILE, spkBtn.getmImageFile());
+                        cIntent.putStringArrayListExtra(BUTTON_SYMBOLS, new ArrayList<>(spkBtn.getSymbols()));
                         cIntent.putExtra(BUTTON_AUDIO_FILE, spkBtn.getAudioFile());
+                        cIntent.putExtra(BUTTON_VIDEO_FILE, spkBtn.getVideoFile());
                         cIntent.putExtra(BUTTON_INTENT_NAME, spkBtn.getIntentName());
                         cIntent.putExtra(BUTTON_INTENT_PACKAGENAME, spkBtn.getIntentPackageName());
 
@@ -1858,6 +1861,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                 if (imageFile != null) {
                     button.setImageBitmap(BitmapFactory.decodeFile(imageFile));
                     button.setmImageFile(imageFile);
+                    button.setSymbols(extras.getStringArrayList(BUTTON_SYMBOLS));
                 }
 
                 if (imageUrl != null)

@@ -231,4 +231,13 @@
     <string name="application_unavailable">Diese App kann nicht geöffnet werden.</string>
     <string name="import_error">Diese Datei ist keine IziOzi-Tafel oder kann nicht gelesen werden.</string>
     <string name="audio_record_error">Aufnahme nicht möglich: Bitte die Mikrofonberechtigung prüfen.</string>
+
+    <!-- Cells with more than one symbol -->
+    <string name="symbol_add">Symbol hinzufügen</string>
+    <string name="symbol_number">Symbol %d</string>
+    <string name="symbol_change">Symbol ändern</string>
+    <string name="symbol_before">Nach vorn verschieben</string>
+    <string name="symbol_after">Nach hinten verschieben</string>
+    <string name="symbol_remove">Symbol entfernen</string>
+    <string name="symbol_limit">Ein Feld kann höchstens %d Symbole enthalten. Tippen Sie auf eines, um es zu ändern.</string>
 </resources>

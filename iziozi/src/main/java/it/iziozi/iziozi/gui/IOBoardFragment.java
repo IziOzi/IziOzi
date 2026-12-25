@@ -338,6 +338,7 @@ public class IOBoardFragment extends Fragment implements View.OnDragListener, Vi
                     imgButton.setIntentPackageName(originalButton.getIntentPackageName());
                     imgButton.setIsMatrioska(originalButton.getIsMatrioska());
                     imgButton.setmImageFile(originalButton.getmImageFile());
+                    imgButton.setSymbols(originalButton.getSymbols());
                     imgButton.setmSentence(originalButton.getmSentence());
                     imgButton.setmTitle(originalButton.getmTitle());
                     imgButton.setmUrl(originalButton.getmUrl());

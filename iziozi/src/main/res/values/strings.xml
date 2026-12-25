@@ -267,4 +267,13 @@
     <string name="application_unavailable">This application can\'t be opened.</string>
     <string name="import_error">This file is not an IziOzi board or it can\'t be read.</string>
     <string name="audio_record_error">Unable to record: check the microphone permission.</string>
+
+    <!-- Cells with more than one symbol -->
+    <string name="symbol_add">Add a symbol</string>
+    <string name="symbol_number">Symbol %d</string>
+    <string name="symbol_change">Change symbol</string>
+    <string name="symbol_before">Move before</string>
+    <string name="symbol_after">Move after</string>
+    <string name="symbol_remove">Remove symbol</string>
+    <string name="symbol_limit">A cell can hold up to %d symbols. Tap one of them to change it.</string>
 </resources>

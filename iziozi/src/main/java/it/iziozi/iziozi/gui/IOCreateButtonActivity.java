@@ -67,16 +67,23 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.signature.ObjectKey;
+
 import it.iziozi.iziozi.gui.components.IOIcons;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 import it.iziozi.iziozi.R;
 import it.iziozi.iziozi.core.IOApplication;
+import it.iziozi.iziozi.core.IOSymbolSheet;
 import it.iziozi.iziozi.gui.components.IOApplicationPickerFragment;
 import it.iziozi.iziozi.gui.components.IOMediaManagerFragment;
 import it.iziozi.iziozi.helpers.IOHelper;
@@ -95,13 +102,23 @@ public class IOCreateButtonActivity extends IOActivity {
     private final static int IMAGE_GALLERY_PICK_INTENT = 100;
     private final static int RECORD_AUDIO_PERMISSION = 102;
 
+    private final static int[] SYMBOL_SLOTS = {R.id.symbol_1, R.id.symbol_2, R.id.symbol_3, R.id.symbol_4};
+    private final static int NEXT_SYMBOL = -1;
+
+    private final static String SYMBOL_TARGET = "symbol_target";
+    private final static String SUGGESTED_TITLE = "suggested_title";
+
     private SearchView mSearchView;
     private ImageButton mImageButton;
     private EditText mTitleText, mTextText;
     private TextView mTapHereTextView;
     private TextView mAppStatusText;
 
+    // The picture of the cell, or null when it has to be drawn from the symbols
     private String mImageFile = null;
+    private ArrayList<String> mSymbols = new ArrayList<>();
+    private int mTargetSymbol = NEXT_SYMBOL;
+    private String mSuggestedTitle = null;
     private String mVideoFile = null;
     private String mImageTitle = null;
     private String mImageText = null;
@@ -147,6 +164,7 @@ public class IOCreateButtonActivity extends IOActivity {
         if (extras != null) {
             mImageTitle = extras.getString(IOBoardActivity.BUTTON_TITLE);
             mImageFile = extras.getString(IOBoardActivity.BUTTON_IMAGE_FILE);
+            mSymbols = existingSymbols(extras.getStringArrayList(IOBoardActivity.BUTTON_SYMBOLS), mImageFile);
             mImageText = extras.getString(IOBoardActivity.BUTTON_TEXT);
             mImageUrl = extras.getString(IOBoardActivity.BUTTON_URL);
             mAudioFile = extras.getString(IOBoardActivity.BUTTON_AUDIO_FILE);
@@ -158,6 +176,8 @@ public class IOCreateButtonActivity extends IOActivity {
         if (savedInstanceState != null) {
             cameraFile = savedInstanceState.getString("cameraFile");
             mImageFile = savedInstanceState.getString(IOBoardActivity.BUTTON_IMAGE_FILE);
+            mSymbols = savedInstanceState.getStringArrayList(IOBoardActivity.BUTTON_SYMBOLS);
+            mTargetSymbol = savedInstanceState.getInt(SYMBOL_TARGET);
             mAudioFile = savedInstanceState.getString(IOBoardActivity.BUTTON_AUDIO_FILE);
             mVideoFile = savedInstanceState.getString(IOBoardActivity.BUTTON_VIDEO_FILE);
             mImageUrl = savedInstanceState.getString(IOBoardActivity.BUTTON_URL);
@@ -184,13 +204,12 @@ public class IOCreateButtonActivity extends IOActivity {
         if (mImageText != null)
             mTextText.setText(mImageText);
 
-        if (mImageFile != null && mImageFile.length() > 0) {
-            mImageButton.setImageBitmap(IOImages.load(new File(mImageFile)));
-            mTapHereTextView.setVisibility(View.INVISIBLE);
+        if (savedInstanceState != null)
+            mSuggestedTitle = savedInstanceState.getString(SUGGESTED_TITLE);
+        else if (mSymbols.size() < 2)
+            mSuggestedTitle = mTitleText.getText().toString();
 
-            mTapHereTextView.setVisibility(View.INVISIBLE);
-
-        }
+        showSymbols();
 
         if (mIntentName != null && mIntentName.length() > 0) {
             mAppStatusText.setText(mIntentName);
@@ -261,6 +280,9 @@ public class IOCreateButtonActivity extends IOActivity {
         super.onSaveInstanceState(outState);
         outState.putString("cameraFile", cameraFile);
         outState.putString(IOBoardActivity.BUTTON_IMAGE_FILE, mImageFile);
+        outState.putStringArrayList(IOBoardActivity.BUTTON_SYMBOLS, mSymbols);
+        outState.putInt(SYMBOL_TARGET, mTargetSymbol);
+        outState.putString(SUGGESTED_TITLE, mSuggestedTitle);
         outState.putString(IOBoardActivity.BUTTON_AUDIO_FILE, mAudioFile);
         outState.putString(IOBoardActivity.BUTTON_VIDEO_FILE, mVideoFile);
         outState.putString(IOBoardActivity.BUTTON_URL, mImageUrl);
@@ -276,20 +298,156 @@ public class IOCreateButtonActivity extends IOActivity {
         String pictoUrl = extras.getString(IMAGE_URL);
         String pictoTitle = extras.getString(IMAGE_TITLE);
 
-        if (pictoFile != null) {
-            mImageFile = pictoFile;
+        if (pictoFile != null)
+            setSymbol(pictoFile, pictoUrl, pictoTitle);
+    }
 
-            mImageButton.setImageBitmap(IOImages.load(new File(pictoFile)));
+    /**
+     * The symbols are missing in the cells with one image, and in those of boards that were made
+     * or repaired elsewhere: the image is the only symbol then.
+     */
+    private static ArrayList<String> existingSymbols(List<String> symbols, String imageFile) {
+        ArrayList<String> existing = new ArrayList<>();
+        if (symbols != null) {
+            for (String symbol : symbols) {
+                if (new File(symbol).exists())
+                    existing.add(symbol);
+            }
+        }
+        if (symbols == null || existing.size() < symbols.size() || existing.isEmpty()) {
+            existing.clear();
+            if (imageFile != null && imageFile.length() > 0)
+                existing.add(imageFile);
+        }
+        return existing;
+    }
+
+    /**
+     * Puts the image that was just chosen in the cell, in the place asked for.
+     */
+    private void setSymbol(String file, String url, String title) {
+        int target = mTargetSymbol;
+        mTargetSymbol = NEXT_SYMBOL;
+        if (target == NEXT_SYMBOL)
+            target = mSymbols.size() < 2 ? 0 : mSymbols.size();
+
+        if (target >= IOSymbolSheet.MAX_SYMBOLS) {
+            showSymbolLimit();
+            return;
+        }
+
+        String typed = mTitleText.getText().toString();
+        boolean suggested = typed.length() == 0 || typed.equals(mSuggestedTitle);
+
+        if (target < mSymbols.size()) {
+            mSymbols.set(target, file);
+            if (mSymbols.size() == 1 && title != null)
+                suggestTitle(title);
+        } else {
+            mSymbols.add(file);
+            if (title != null && (suggested || mSymbols.size() == 1))
+                suggestTitle(mSymbols.size() == 1 ? title : (typed + " " + title).trim());
+        }
+
+        mVideoFile = null;
+        onSymbolsChanged();
+        if (mSymbols.size() == 1 && url != null)
+            mImageUrl = url;
+    }
+
+    private void suggestTitle(String title) {
+        mSuggestedTitle = title;
+        mTitleText.setText(title);
+    }
+
+    private void onSymbolsChanged() {
+        mImageFile = mSymbols.size() == 1 ? mSymbols.get(0) : null;
+        // The address of one symbol can't be used to download all of them again
+        mImageUrl = "";
+        showSymbols();
+    }
+
+    private void showSymbols() {
+        if (!mSymbols.isEmpty()) {
+            mImageButton.setImageBitmap(mImageFile != null && mImageFile.length() > 0
+                    ? IOImages.load(new File(mImageFile)) : drawSymbols());
             mTapHereTextView.setVisibility(View.INVISIBLE);
         }
 
-        if (pictoUrl != null) {
-            mImageUrl = pictoUrl;
+        for (int i = 0; i < SYMBOL_SLOTS.length; i++) {
+            ImageButton slot = (ImageButton) findViewById(SYMBOL_SLOTS[i]);
+            boolean next = i == mSymbols.size();
+            slot.setVisibility(!mSymbols.isEmpty() && i <= mSymbols.size() ? View.VISIBLE : View.INVISIBLE);
+
+            Glide.with(this).clear(slot);
+            if (i < mSymbols.size()) {
+                File file = new File(mSymbols.get(i));
+                Glide.with(this).load(file).signature(new ObjectKey(file.lastModified())).fitCenter().into(slot);
+            } else if (next) {
+                slot.setImageResource(R.drawable.ic_add_symbol);
+            }
+            slot.setContentDescription(next ? getString(R.string.symbol_add) : getString(R.string.symbol_number, i + 1));
         }
+    }
 
-        mImageTitle = pictoTitle;
+    private Bitmap drawSymbols() {
+        List<Bitmap> bitmaps = new ArrayList<>();
+        for (String symbol : mSymbols) {
+            Bitmap bitmap = IOImages.load(new File(symbol));
+            if (bitmap != null)
+                bitmaps.add(bitmap);
+        }
+        return IOSymbolSheet.draw(bitmaps);
+    }
 
-        mTitleText.setText(pictoTitle);
+    private void showSymbolLimit() {
+        Toast.makeText(this, getString(R.string.symbol_limit, IOSymbolSheet.MAX_SYMBOLS), Toast.LENGTH_LONG).show();
+    }
+
+    public void doTapOnSymbol(View slot) {
+        int tapped = 0;
+        while (SYMBOL_SLOTS[tapped] != slot.getId())
+            tapped++;
+
+        if (mSymbols.size() < 2 || tapped == mSymbols.size())
+            chooseImage(tapped);
+        else
+            editSymbol(tapped);
+    }
+
+    private void editSymbol(final int index) {
+        final List<Integer> actions = new ArrayList<>();
+        actions.add(R.string.symbol_change);
+        if (index > 0)
+            actions.add(R.string.symbol_before);
+        if (index < mSymbols.size() - 1)
+            actions.add(R.string.symbol_after);
+        actions.add(R.string.symbol_remove);
+
+        String[] labels = new String[actions.size()];
+        for (int i = 0; i < labels.length; i++)
+            labels[i] = getString(actions.get(i));
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.symbol_number, index + 1))
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        int action = actions.get(which);
+                        if (action == R.string.symbol_change) {
+                            chooseImage(index);
+                            return;
+                        }
+
+                        if (action == R.string.symbol_remove)
+                            mSymbols.remove(index);
+                        else
+                            Collections.swap(mSymbols, index, action == R.string.symbol_before ? index - 1 : index + 1);
+                        onSymbolsChanged();
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
     }
 
     @Override
@@ -478,9 +636,25 @@ public class IOCreateButtonActivity extends IOActivity {
     }
 
     public void doSave(View v) {
+        if (mImageFile == null && mSymbols.size() > 1) {
+            File sheet = new File(IOHelper.CONFIG_BASE_DIR, "images" + File.separator + "symbols_" + new Date().getTime() + ".png");
+            try {
+                IOImages.save(drawSymbols(), sheet);
+            } catch (IOException e) {
+                Log.e(TAG, "Unable to save " + sheet, e);
+                sheet.delete();
+                Toast.makeText(this, getString(R.string.image_save_error), Toast.LENGTH_LONG).show();
+                return;
+            }
+            mImageFile = sheet.toString();
+        }
+
         Intent resultIntent = new Intent();
-        if (mImageFile != null)
+        if (mImageFile != null) {
             resultIntent.putExtra(IOBoardActivity.BUTTON_IMAGE_FILE, mImageFile);
+            resultIntent.putStringArrayListExtra(IOBoardActivity.BUTTON_SYMBOLS,
+                    mSymbols.size() > 1 ? mSymbols : new ArrayList<String>());
+        }
 
         mImageTitle = mTitleText.getText().toString();
 
@@ -492,7 +666,7 @@ public class IOCreateButtonActivity extends IOActivity {
         if (mImageText != null && mImageText.length() > 0)
             resultIntent.putExtra(IOBoardActivity.BUTTON_TEXT, mImageText);
 
-        if (mImageUrl != null && mImageUrl.length() > 0)
+        if (mImageUrl != null)
             resultIntent.putExtra(IOBoardActivity.BUTTON_URL, mImageUrl);
 
         if (mAudioFile != null && mAudioFile.length() > 0)
@@ -517,6 +691,13 @@ public class IOCreateButtonActivity extends IOActivity {
     }
 
     public void doTapOnImage(View v) {
+        if (mSymbols.size() == IOSymbolSheet.MAX_SYMBOLS)
+            showSymbolLimit();
+        else
+            chooseImage(NEXT_SYMBOL);
+    }
+
+    private void chooseImage(final int target) {
 
         hideKeyboard();
 
@@ -535,6 +716,7 @@ public class IOCreateButtonActivity extends IOActivity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         Log.d("media_debug", "click on item " + which);
+                        mTargetSymbol = target;
                         if (which == 0)
                             searchImage();
                         else if (which == 1)
@@ -569,7 +751,7 @@ public class IOCreateButtonActivity extends IOActivity {
 
                     mAppStatusText.setText(mIntentName);
 
-                    if (mImageFile == null || mImageFile.length() == 0) {
+                    if (mSymbols.isEmpty()) {
                         mTapHereTextView.setVisibility(View.INVISIBLE);
 
                         Drawable icon = null;
@@ -696,8 +878,8 @@ public class IOCreateButtonActivity extends IOActivity {
                         + "." + (extension != null ? extension : "mp4"));
                 copyToFile(selected, videoFile);
 
-                mVideoFile = videoFile.toString();
-                useImage(ThumbnailUtils.createVideoThumbnail(mVideoFile, MediaStore.Images.Thumbnails.MINI_KIND), imageFile);
+                if (useImage(ThumbnailUtils.createVideoThumbnail(videoFile.toString(), MediaStore.Images.Thumbnails.MINI_KIND), imageFile))
+                    mVideoFile = videoFile.toString();
             } else {
                 copyToFile(selected, imageFile);
                 useImage(IOImages.load(imageFile), imageFile);
@@ -715,18 +897,18 @@ public class IOCreateButtonActivity extends IOActivity {
         FileUtils.copyInputStreamToFile(in, target);
     }
 
-    private void useImage(Bitmap bitmap, File target) {
+    private boolean useImage(Bitmap bitmap, File target) {
         try {
             if (bitmap == null)
                 throw new IOException("Not an image");
             IOImages.save(bitmap, target);
-            mImageButton.setImageBitmap(bitmap);
-            mTapHereTextView.setVisibility(View.INVISIBLE);
-            mImageFile = target.toString();
+            setSymbol(target.toString(), null, null);
+            return true;
         } catch (IOException e) {
             Log.e(TAG, "Unable to save " + target, e);
             target.delete();
             Toast.makeText(this, getString(R.string.image_save_error), Toast.LENGTH_LONG).show();
+            return false;
         }
     }
 
