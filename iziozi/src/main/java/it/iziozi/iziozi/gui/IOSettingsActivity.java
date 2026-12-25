@@ -21,9 +21,11 @@
 
 package it.iziozi.iziozi.gui;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.CompoundButton;
 import android.widget.Spinner;
@@ -34,7 +36,9 @@ import androidx.annotation.NonNull;
 import it.iziozi.iziozi.R;
 import it.iziozi.iziozi.core.IOConfiguration;
 import it.iziozi.iziozi.core.IOLanguage;
+import it.iziozi.iziozi.core.IOLinkedBoards;
 import it.iziozi.iziozi.core.IOScanDelay;
+import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.gui.components.IOBoardPreview;
 
 /**
@@ -57,6 +61,8 @@ public class IOSettingsActivity extends IOActivity {
     private CompoundButton mSwipe;
     private CompoundButton mBigNavigation;
     private Spinner mLanguage;
+    private CompoundButton mLinkedBoards;
+    private Spinner mLinkStyle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,10 +77,16 @@ public class IOSettingsActivity extends IOActivity {
         mBigNavigation = (CompoundButton) findViewById(R.id.bignav_checkbox);
         mLanguage = (Spinner) findViewById(R.id.spinner_lang);
 
-        ArrayAdapter<CharSequence> languages = ArrayAdapter.createFromResource(this,
-                R.array.languages_array, R.layout.spinner_textview);
-        languages.setDropDownViewResource(R.layout.spinner_textview);
-        mLanguage.setAdapter(languages);
+        mLinkedBoards = (CompoundButton) findViewById(R.id.linked_checkbox);
+        mLinkStyle = (Spinner) findViewById(R.id.spinner_link_style);
+
+        setChoices(mLanguage, R.array.languages_array);
+        setChoices(mLinkStyle, R.array.linked_styles);
+
+        // The preview is a real cell that opens a board
+        IOSpeakableImageButton cell = (IOSpeakableImageButton) findViewById(R.id.link_preview);
+        cell.setIsMatrioska(true);
+        cell.setShowBorder(true);
 
         if (savedInstanceState == null) {
             mRows = getIntent().getIntExtra(ROWS, 1);
@@ -85,6 +97,8 @@ public class IOSettingsActivity extends IOActivity {
             mSwipe.setChecked(IOConfiguration.isSwipeEnabled());
             mBigNavigation.setChecked(IOConfiguration.isBigNavigation());
             mLanguage.setSelection(IOLanguage.getSelection(this));
+            mLinkedBoards.setChecked(IOLinkedBoards.isEnabled(this));
+            mLinkStyle.setSelection(IOLinkedBoards.getStyle(this).ordinal());
         } else {
             // Switches and language are restored by Android
             mRows = savedInstanceState.getInt(ROWS);
@@ -100,7 +114,36 @@ public class IOSettingsActivity extends IOActivity {
         };
         mBorders.setOnCheckedChangeListener(refresh);
         mLabels.setOnCheckedChangeListener(refresh);
+        mLinkedBoards.setOnCheckedChangeListener(refresh);
+        mLinkStyle.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                refresh();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
         refresh();
+    }
+
+    private void setChoices(Spinner spinner, int texts) {
+        ArrayAdapter<CharSequence> choices = ArrayAdapter.createFromResource(this, texts, R.layout.spinner_textview);
+        choices.setDropDownViewResource(R.layout.spinner_textview);
+        spinner.setAdapter(choices);
+    }
+
+    private IOLinkedBoards.Style getLinkStyle() {
+        return IOLinkedBoards.Style.values()[mLinkStyle.getSelectedItemPosition()];
+    }
+
+    public void showLinkedBoardsHelp(View button) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.linked_boards)
+                .setMessage(R.string.linked_help)
+                .setPositiveButton(R.string.ok, null)
+                .show();
     }
 
     @Override
@@ -144,6 +187,11 @@ public class IOSettingsActivity extends IOActivity {
 
         ((IOBoardPreview) findViewById(R.id.board_preview))
                 .setBoard(mRows, mCols, mBorders.isChecked(), mLabels.isChecked());
+
+        boolean linked = mLinkedBoards.isChecked();
+        mLinkStyle.setEnabled(linked);
+        findViewById(R.id.link_style_row).setAlpha(linked ? 1f : 0.4f);
+        ((IOSpeakableImageButton) findViewById(R.id.link_preview)).setLinkStyle(linked ? getLinkStyle() : null);
     }
 
     private void refreshStepper(int less, int label, int more, int value, int min, int max) {
@@ -162,6 +210,8 @@ public class IOSettingsActivity extends IOActivity {
         IOConfiguration.setSwipeEnabled(mSwipe.isChecked());
         IOConfiguration.setBigNavigation(mBigNavigation.isChecked());
         IOScanDelay.setSeconds(this, mSeconds);
+        IOLinkedBoards.setEnabled(this, mLinkedBoards.isChecked());
+        IOLinkedBoards.setStyle(this, getLinkStyle());
         if (mLanguage.getSelectedItemPosition() != IOLanguage.getSelection(this))
             IOLanguage.setSelection(this, mLanguage.getSelectedItemPosition());
 

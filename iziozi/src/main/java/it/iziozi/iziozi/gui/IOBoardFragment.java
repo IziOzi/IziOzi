@@ -61,6 +61,7 @@ import it.iziozi.iziozi.core.IOBoard;
 import it.iziozi.iziozi.core.IOConfiguration;
 import it.iziozi.iziozi.core.IOGlobalConfiguration;
 import it.iziozi.iziozi.core.IOLevel;
+import it.iziozi.iziozi.core.IOLinkedBoards;
 import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.helpers.IOHelper;
 
@@ -346,6 +347,7 @@ public class IOBoardFragment extends Fragment implements View.OnDragListener, Vi
                     imgButton.setmLevel(originalButton.getLevel());
 
                     imgButton.setmContext(getActivity());
+                    imgButton.setLinkStyle(IOLinkedBoards.isEnabled(getActivity()) ? IOLinkedBoards.getStyle(getActivity()) : null);
                     imgButton.setShowBorder(IOConfiguration.getShowBorders());
                     if (IOGlobalConfiguration.isEditing) {
                         imgButton.setImageDrawable(getResources().getDrawable(R.drawable.logo_org));

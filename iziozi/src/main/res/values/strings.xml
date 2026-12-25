@@ -45,7 +45,7 @@
 
     <string name="tutorial_header_2">Set a new image</string>
     <string name="tutorial_details1_2">Tapping on a pictogram will show you a set of options. Setting
-        this pictogram as a tree board means adding a board inside it, such that when you click on that
+        this pictogram as a linked board means adding a board inside it, such that when you click on that
         pictogram, a new board will be displayed.
         \n\nYou can also delete and set an image.</string>
     <string name="tutorial_header_3">Set the pictogram information</string>
@@ -191,7 +191,7 @@
     <string name="tap_to_stop_recording">Tap anywhere when you\'re done!</string>
     <string name="audio_file">Audio File: </string>
     <string name="no_audio_file">No audio file set.</string>
-    <string name="board_enabled">Tree board</string>
+    <string name="board_enabled">Linked board</string>
     <string name="edit_picto">Setup pictogram</string>
     <string name="edit_board">Setup board</string>
     <string name="file_already_exists">A file with this name already exists! Please choose another one.</string>
@@ -211,10 +211,10 @@
     <string name="no_application">No app selected.</string>
     <string name="enable_swipe">Swipe to change page</string>
     <string name="enable_giga_navigation">Big navigation buttons</string>
-    <string name="tree_board">Tree board</string>
+    <string name="tree_board">Linked board</string>
     <string name="delete_image_alert">Are you sure you want to delete  this image? The operation will be persistent!</string>
     <string name="not_yet_implemented">Ooops! This functionality is a work in progress... Coming soon!</string>
-    <string name="tree_alert_text">The tree table is a special kind of setting that you can use to ad a table inside an image. This table will be shown when you tap on the parent image.</string>
+    <string name="tree_alert_text">When you tap this cell, another board opens. Choose “Set” to create or change that board, “Disable” to remove the link.</string>
     <string name="disable">Disable</string>
     <string name="set">Set</string>
     <string name="tts_unavailable">Android text to speech(TTS) is unavailable. Please check your system settings.</string>
@@ -276,4 +276,16 @@
     <string name="symbol_after">Move after</string>
     <string name="symbol_remove">Remove symbol</string>
     <string name="symbol_limit">A cell can hold up to %d symbols. Tap one of them to change it.</string>
+
+    <!-- Cells that open another board -->
+    <string name="linked_boards">Linked boards</string>
+    <string name="linked_enable">A cell can open another board</string>
+    <string name="linked_style">Look of these cells</string>
+    <string name="linked_help_button">Help about linked boards</string>
+    <string name="linked_help">A cell can open another board: tapping “Food”, for example, opens a board with bread, apple and water.\n\nHow to create one\n1. Turn on the edit mode from the menu.\n2. Tap a cell and choose “Linked board”, then “Set”.\n3. Fill the new board as usual. The buttons on the board take you back.\n\nHow to recognise it\nChoose here the look of the cells that open a board: folder, stacked sheets or corner with arrow. The cells with more than one symbol keep the normal frame.\n\nIf you turn it off\nThe cells only speak and nothing opens. The linked boards are not deleted: they come back when you turn it on again.</string>
+    <string-array name="linked_styles">
+        <item>Folder</item>
+        <item>Stacked sheets</item>
+        <item>Corner with arrow</item>
+    </string-array>
 </resources>

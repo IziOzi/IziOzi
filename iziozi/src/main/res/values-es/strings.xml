@@ -39,7 +39,7 @@
     <string name="tutorial_details2_1">Con los botones \"más\" puedes añadir otro tablero a la derecha o a la izquierda del actual. La papelera elimina el tablero en el que estás.</string>
 
     <string name="tutorial_header_2">Elegir una imagen nueva</string>
-    <string name="tutorial_details1_2">Al tocar un pictograma verás varias opciones.\n\nSi lo conviertes en tablero en árbol, le añades otro tablero dentro, que se abrirá cuando toques ese pictograma.\n\nTambién puedes elegir una imagen nueva o eliminar la actual.</string>
+    <string name="tutorial_details1_2">Al tocar un pictograma verás varias opciones.\n\nSi lo conviertes en tablero vinculado, le añades otro tablero dentro, que se abrirá cuando toques ese pictograma.\n\nTambién puedes elegir una imagen nueva o eliminar la actual.</string>
     <string name="tutorial_header_3">Completar los datos del pictograma</string>
     <string name="tutorial_details1_3">Después de tocar \"Elegir imagen\", toca el recuadro vacío para decidir de dónde tomar la imagen.</string>
     <string name="tutorial_details2_3">También puedes escribir un título y, si quieres, el texto que dirá la voz.\n\nEn lugar del texto puedes grabar un sonido con el botón de grabación (el círculo rojo). Cuando termines, toca el icono de guardar.</string>
@@ -157,7 +157,7 @@
     <string name="tap_to_stop_recording">¡Toca la pantalla para terminar!</string>
     <string name="audio_file">Archivo de audio: </string>
     <string name="no_audio_file">Ningún archivo de audio.</string>
-    <string name="board_enabled">Tablero en árbol</string>
+    <string name="board_enabled">Tablero vinculado</string>
     <string name="edit_picto">Configurar imagen</string>
     <string name="edit_board">Configurar tablero</string>
     <string name="file_already_exists">¡Ya existe un archivo con este nombre! Elige otro.</string>
@@ -177,10 +177,10 @@
     <string name="no_application">Ninguna app seleccionada.</string>
     <string name="enable_swipe">Deslizar para cambiar de página</string>
     <string name="enable_giga_navigation">Botones de navegación grandes</string>
-    <string name="tree_board">Tablero en árbol</string>
+    <string name="tree_board">Tablero vinculado</string>
     <string name="delete_image_alert">¿Seguro que quieres eliminar esta imagen? ¡No se podrá recuperar!</string>
     <string name="not_yet_implemented">¡Vaya! Estamos trabajando en esta función. ¡Muy pronto estará disponible!</string>
-    <string name="tree_alert_text">El tablero en árbol es un tablero especial que se añade dentro de una imagen. Se abrirá cuando toques esa imagen.</string>
+    <string name="tree_alert_text">Al tocar esta celda se abre otro tablero. Elige «Configurar» para crear o cambiar ese tablero, «Desactivar» para quitar el vínculo.</string>
     <string name="disable">Desactivar</string>
     <string name="set">Configurar</string>
     <string name="tts_unavailable">La síntesis de voz de Android no está disponible. Revisa la configuración del sistema.</string>
@@ -240,4 +240,16 @@
     <string name="symbol_after">Mover después</string>
     <string name="symbol_remove">Quitar símbolo</string>
     <string name="symbol_limit">Una celda puede contener hasta %d símbolos. Toca uno para cambiarlo.</string>
+
+    <!-- Cells that open another board -->
+    <string name="linked_boards">Tableros vinculados</string>
+    <string name="linked_enable">Una celda puede abrir otro tablero</string>
+    <string name="linked_style">Aspecto de estas celdas</string>
+    <string name="linked_help_button">Ayuda sobre los tableros vinculados</string>
+    <string name="linked_help">Una celda puede abrir otro tablero: por ejemplo, al tocar «Comida» se abre un tablero con pan, manzana y agua.\n\nCómo crearlo\n1. Activa el modo de edición desde el menú.\n2. Toca una celda y elige «Tablero vinculado», luego «Configurar».\n3. Rellena el nuevo tablero como siempre. Con los botones del tablero vuelves atrás.\n\nCómo reconocerlo\nElige aquí el aspecto de las celdas que abren un tablero: carpeta, hojas superpuestas o esquina con flecha. Las celdas con varios símbolos mantienen el marco normal.\n\nSi lo desactivas\nLas celdas solo hablan y no se abre nada. Los tableros vinculados no se borran: vuelven cuando lo activas de nuevo.</string>
+    <string-array name="linked_styles">
+        <item>Carpeta</item>
+        <item>Hojas superpuestas</item>
+        <item>Esquina con flecha</item>
+    </string-array>
 </resources>

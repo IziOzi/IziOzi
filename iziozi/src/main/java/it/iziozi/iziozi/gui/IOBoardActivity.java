@@ -81,6 +81,7 @@ import it.iziozi.iziozi.core.IOGlobalConfiguration;
 import it.iziozi.iziozi.core.IOLanguage;
 import it.iziozi.iziozi.core.IOScanDelay;
 import it.iziozi.iziozi.core.IOLevel;
+import it.iziozi.iziozi.core.IOLinkedBoards;
 import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
 import it.iziozi.iziozi.core.pdfcreator.PdfCreatorTask;
@@ -827,6 +828,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
 
                 ViewGroup imageLayout = (ViewGroup) layoutView.findViewById(R.id.image_layout);
                 ViewGroup treeLayout = (ViewGroup) layoutView.findViewById(R.id.tree_layout);
+                treeLayout.setVisibility(IOLinkedBoards.isEnabled(this) ? View.VISIBLE : View.GONE);
                 ViewGroup swapLayout = (ViewGroup) layoutView.findViewById(R.id.swap_layout);
                 ViewGroup deleteLayout = (ViewGroup) layoutView.findViewById(R.id.delete_layout);
 
@@ -894,6 +896,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                                     @Override
                                     public void onClick(DialogInterface dialogInterface, int i) {
                                         spkBtn.setIsMatrioska(false);
+                                        spkBtn.invalidate();
                                     }
                                 })
                                 .setCancelable(false)
@@ -1005,7 +1008,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                     Toast.makeText(this, getResources().getString(R.string.tts_notinitialized), Toast.LENGTH_LONG).show();
                 }
 
-                if (spkBtn.getIsMatrioska() && null != spkBtn.getLevel()) {
+                if (spkBtn.getIsMatrioska() && null != spkBtn.getLevel() && IOLinkedBoards.isEnabled(this)) {
                     pushLevel(spkBtn.getLevel());
                 }
 

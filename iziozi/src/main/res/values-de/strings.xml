@@ -39,7 +39,7 @@
     <string name="tutorial_details2_1">Mit den Plus-Tasten fügen Sie rechts oder links von der aktuellen Tafel eine weitere hinzu. Der Papierkorb löscht die aktuelle Tafel.</string>
 
     <string name="tutorial_header_2">Ein neues Bild auswählen</string>
-    <string name="tutorial_details1_2">Wenn Sie auf ein Piktogramm tippen, erscheinen mehrere Optionen.\n\nAls Baumtafel enthält das Piktogramm eine weitere Tafel. Sie öffnet sich, wenn Sie auf das Piktogramm tippen.\n\nSie können auch ein neues Bild auswählen oder das aktuelle löschen.</string>
+    <string name="tutorial_details1_2">Wenn Sie auf ein Piktogramm tippen, erscheinen mehrere Optionen.\n\nAls verknüpfte Tafel enthält das Piktogramm eine weitere Tafel. Sie öffnet sich, wenn Sie auf das Piktogramm tippen.\n\nSie können auch ein neues Bild auswählen oder das aktuelle löschen.</string>
     <string name="tutorial_header_3">Angaben zum Piktogramm</string>
     <string name="tutorial_details1_3">Tippen Sie nach „Bild auswählen“ auf das leere Feld, um festzulegen, woher das Bild kommt.</string>
     <string name="tutorial_details2_3">Sie können auch einen Titel eingeben und, wenn Sie möchten, den Text, den die Stimme spricht.\n\nStatt des Textes können Sie mit der Aufnahmetaste (dem roten Punkt) einen Ton aufnehmen. Tippen Sie zum Schluss auf das Speichersymbol.</string>
@@ -157,7 +157,7 @@
     <string name="tap_to_stop_recording">Tippen Sie zum Beenden auf den Bildschirm!</string>
     <string name="audio_file">Audiodatei: </string>
     <string name="no_audio_file">Keine Audiodatei.</string>
-    <string name="board_enabled">Baumtafel</string>
+    <string name="board_enabled">Verknüpfte Tafel</string>
     <string name="edit_picto">Bild einrichten</string>
     <string name="edit_board">Tafel einrichten</string>
     <string name="file_already_exists">Eine Datei mit diesem Namen existiert bereits! Bitte wählen Sie einen anderen.</string>
@@ -177,10 +177,10 @@
     <string name="no_application">Keine App ausgewählt.</string>
     <string name="enable_swipe">Zum Umblättern wischen</string>
     <string name="enable_giga_navigation">Große Navigationstasten</string>
-    <string name="tree_board">Baumtafel</string>
+    <string name="tree_board">Verknüpfte Tafel</string>
     <string name="delete_image_alert">Möchten Sie dieses Bild wirklich löschen? Das kann nicht rückgängig gemacht werden!</string>
     <string name="not_yet_implemented">Hoppla! An dieser Funktion arbeiten wir noch. Sie kommt bald!</string>
-    <string name="tree_alert_text">Die Baumtafel ist eine besondere Tafel innerhalb eines Bildes. Sie öffnet sich, wenn Sie auf dieses Bild tippen.</string>
+    <string name="tree_alert_text">Wenn Sie auf dieses Feld tippen, öffnet sich eine andere Tafel. Wählen Sie „Einrichten“, um diese Tafel zu erstellen oder zu ändern, „Deaktivieren“, um die Verknüpfung zu entfernen.</string>
     <string name="disable">Deaktivieren</string>
     <string name="set">Einrichten</string>
     <string name="tts_unavailable">Die Sprachausgabe von Android ist nicht verfügbar. Bitte prüfen Sie die Systemeinstellungen.</string>
@@ -240,4 +240,16 @@
     <string name="symbol_after">Nach hinten verschieben</string>
     <string name="symbol_remove">Symbol entfernen</string>
     <string name="symbol_limit">Ein Feld kann höchstens %d Symbole enthalten. Tippen Sie auf eines, um es zu ändern.</string>
+
+    <!-- Cells that open another board -->
+    <string name="linked_boards">Verknüpfte Tafeln</string>
+    <string name="linked_enable">Ein Feld kann eine andere Tafel öffnen</string>
+    <string name="linked_style">Aussehen dieser Felder</string>
+    <string name="linked_help_button">Hilfe zu verknüpften Tafeln</string>
+    <string name="linked_help">Ein Feld kann eine andere Tafel öffnen: „Essen“ öffnet zum Beispiel eine Tafel mit Brot, Apfel und Wasser.\n\nSo erstellen Sie eine\n1. Schalten Sie im Menü den Bearbeitungsmodus ein.\n2. Tippen Sie auf ein Feld und wählen Sie „Verknüpfte Tafel“, dann „Einrichten“.\n3. Füllen Sie die neue Tafel wie gewohnt. Mit den Tasten auf der Tafel kommen Sie zurück.\n\nSo erkennen Sie sie\nWählen Sie hier das Aussehen der Felder, die eine Tafel öffnen: Ordner, gestapelte Blätter oder Ecke mit Pfeil. Felder mit mehreren Symbolen behalten den normalen Rahmen.\n\nWenn Sie es ausschalten\nDie Felder sprechen nur und nichts öffnet sich. Die verknüpften Tafeln werden nicht gelöscht: Sie sind wieder da, sobald Sie die Option einschalten.</string>
+    <string-array name="linked_styles">
+        <item>Ordner</item>
+        <item>Gestapelte Blätter</item>
+        <item>Ecke mit Pfeil</item>
+    </string-array>
 </resources>

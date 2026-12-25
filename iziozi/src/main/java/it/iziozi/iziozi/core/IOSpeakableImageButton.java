@@ -24,9 +24,8 @@ package it.iziozi.iziozi.core;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -118,6 +117,8 @@ public class IOSpeakableImageButton extends ImageButton {
     @SerializedName("showBorder")
     @Expose
     private boolean mShowBorder;
+
+    private IOLinkedBoards.Style mLinkStyle;
 
     private int mPaddingWidth = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 16, getResources().getDisplayMetrics());
 
@@ -319,52 +320,90 @@ public class IOSpeakableImageButton extends ImageButton {
         this.mIsHiglighted = mIsHiglighted;
     }
 
+    /**
+     * @param style how the cell shows that it opens another board, or null when it can't
+     */
+    public void setLinkStyle(IOLinkedBoards.Style style) {
+        mLinkStyle = style;
+        invalidate();
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
+        if (mIsMatrioska && mLinkStyle != null)
+            drawLinkedCell(canvas);
+        else
+            drawPlainCell(canvas);
+    }
+
+    private void drawPlainCell(Canvas canvas) {
         super.onDraw(canvas);
 
-        if (mShowBorder) {
+        if (hasFrame() && getDrawable() != null)
+            canvas.drawRect(getFrame(), getOutline());
+    }
 
-            float[] f = new float[9];
-            getImageMatrix().getValues(f);
+    private void drawLinkedCell(Canvas canvas) {
+        RectF frame = getFrame();
+        Paint outline = getOutline();
+        IOLinkedBoardMark mark = new IOLinkedBoardMark(mLinkStyle, frame, outline);
 
-            final float scaleX = f[Matrix.MSCALE_X];
-            final float scaleY = f[Matrix.MSCALE_Y];
-
-            final Drawable d = getDrawable();
-
-            if (null == d)
-                return;
-
-            final int origW = d.getIntrinsicWidth();
-            final int origH = d.getIntrinsicHeight();
-
-            final int actW = Math.round(origW * scaleX);
-            final int actH = Math.round(origH * scaleY);
-
-            int borderWidth = mIsHiglighted ? 6 : 4;
-
-            Paint paint = new Paint();
-            paint.setColor(mIsHiglighted ? Color.RED : Color.BLACK);
-            paint.setStrokeWidth((mIsHiglighted ? 3 : 2) * borderWidth);
-            paint.setStyle(Paint.Style.STROKE);
-
-
-            Rect r = new Rect();
-
-            if (getTag() != null && (getTag().equals("leftArrow") || getTag().equals("rightArrow"))) {
-                r.top = 12;
-                r.bottom = getHeight() - 12;
-                r.left = 12;
-                r.right = getWidth() - 12;
-            } else {
-                r.top = Math.max(mPaddingWidth / 2, getHeight() / 2 - actH / 2 - mPaddingWidth);
-                r.left = Math.max(mPaddingWidth / 2, getWidth() / 2 - actW / 2 - mPaddingWidth);
-                r.right = Math.min(getWidth() - mPaddingWidth / 2, getWidth() / 2 + actW / 2 + mPaddingWidth);
-                r.bottom = Math.min(getHeight() - mPaddingWidth / 2, getHeight() / 2 + actH / 2 + mPaddingWidth);
-            }
-            canvas.drawRect(r, paint);
+        RectF room = mark.drawUnderImage(canvas);
+        RectF image = getImageArea();
+        canvas.save();
+        if (room != null && image != null) {
+            float scale = Math.min(room.width() / image.width(), room.height() / image.height());
+            canvas.translate(room.centerX(), room.centerY());
+            canvas.scale(scale, scale);
+            canvas.translate(-image.centerX(), -image.centerY());
         }
+        super.onDraw(canvas);
+        canvas.restore();
 
+        mark.drawOverImage(canvas);
+        if (hasFrame() && !mark.hasOwnFrame())
+            canvas.drawRect(frame, outline);
+    }
+
+    /**
+     * The red frame is the only sign of the cell chosen by the scan mode: it is there also when the
+     * borders are off.
+     */
+    private boolean hasFrame() {
+        return mShowBorder || mIsHiglighted;
+    }
+
+    private Paint getOutline() {
+        Paint paint = new Paint();
+        paint.setColor(mIsHiglighted ? Color.RED : Color.BLACK);
+        paint.setStrokeWidth(mIsHiglighted ? 18 : 8);
+        paint.setStyle(Paint.Style.STROKE);
+        return paint;
+    }
+
+    private RectF getImageArea() {
+        Drawable drawable = getDrawable();
+        if (drawable == null || drawable.getIntrinsicWidth() <= 0 || drawable.getIntrinsicHeight() <= 0)
+            return null;
+
+        RectF area = new RectF(0, 0, drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight());
+        getImageMatrix().mapRect(area);
+        area.offset(getPaddingLeft(), getPaddingTop());
+        return area;
+    }
+
+    private RectF getFrame() {
+        if ("leftArrow".equals(getTag()) || "rightArrow".equals(getTag()))
+            return new RectF(12, 12, getWidth() - 12, getHeight() - 12);
+
+        int margin = mPaddingWidth / 2;
+        RectF frame = new RectF(margin, margin, getWidth() - margin, getHeight() - margin);
+        RectF image = getImageArea();
+        if (image != null) {
+            float x = Math.min(frame.width() / 2, image.width() / 2 + mPaddingWidth);
+            float y = Math.min(frame.height() / 2, image.height() / 2 + mPaddingWidth);
+            frame.set(frame.centerX() - x, frame.centerY() - y, frame.centerX() + x, frame.centerY() + y);
+        }
+        return frame;
     }
 }

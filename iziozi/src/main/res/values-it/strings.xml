@@ -44,7 +44,7 @@
 
     <string name="tutorial_header_2">Impostare una cella della tavola</string>
     <string name="tutorial_details1_2">Dopo aver cliccato sul pittogramma desiderato ti verranno presentate diverse opzioni.\n\nImpostare
-        la cella selezionata come tavola ad albero significa aggiungere una tavola dentro ad essa, che verrà visualizzata quando cliccherai sul pittogramma.
+        la cella selezionata come tavola collegata significa aggiungere una tavola dentro ad essa, che verrà visualizzata quando cliccherai sul pittogramma.
         \n\nPuoi anche impostare una nuova immagine per la cella o eliminare quella correntemente associata ad essa.</string>
 
     <string name="tutorial_header_3">Impostare le informazioni di una cella</string>
@@ -186,7 +186,7 @@
     <string name="audio_file">File Audio: </string>
     <string name="no_audio_file">Nessun file audio associato</string>
 
-    <string name="board_enabled">Tavola ad albero</string>
+    <string name="board_enabled">Tavola collegata</string>
     <string name="edit_picto">Configura immagine</string>
     <string name="edit_board">Configura tavola</string>
     <string name="file_already_exists">Un file con questo nome esiste già! Scegline un altro.</string>
@@ -208,10 +208,10 @@
     <string name="no_application">Nessuna app selezionata.</string>
     <string name="enable_swipe">Scorri col dito per cambiare pagina</string>
     <string name="enable_giga_navigation">Pulsanti di navigazione grandi</string>
-    <string name="tree_board">Tavola ad albero</string>
+    <string name="tree_board">Tavola collegata</string>
     <string name="delete_image_alert">Sei sicuro di voler eliminare questa immagine? L\'operazione sarà definitiva!</string>
     <string name="not_yet_implemented">Oops! Questa funzionalità è in fase di sviluppo! Presto sarà disponibile!</string>
-    <string name="tree_alert_text">La tavola ad albero è una speciale tavola che puoi usare per mostrare una tabella dentro ad un\'immagine. Questa tabella sarà mostrata quando toccherai l\'immagine essa associata.</string>
+    <string name="tree_alert_text">Toccando questa cella si apre un\'altra tavola. Scegli «Configura» per creare o modificare quella tavola, «Disabilita» per togliere il collegamento.</string>
     <string name="disable">Disabilita</string>
     <string name="set">Configura</string>
     <string name="tts_unavailable">Il motore di sintesi vocale(TTS) di Android non è disponibile. Controlla le tue impostazioni di sistema.</string>
@@ -269,4 +269,16 @@
     <string name="symbol_after">Sposta dopo</string>
     <string name="symbol_remove">Togli simbolo</string>
     <string name="symbol_limit">Una cella può contenere al massimo %d simboli. Toccane uno per cambiarlo.</string>
+
+    <!-- Cells that open another board -->
+    <string name="linked_boards">Tavole collegate</string>
+    <string name="linked_enable">Una cella può aprire un\'altra tavola</string>
+    <string name="linked_style">Aspetto di queste celle</string>
+    <string name="linked_help_button">Aiuto sulle tavole collegate</string>
+    <string name="linked_help">Una cella può aprire un\'altra tavola: per esempio, toccando «Cibo» si apre una tavola con pane, mela e acqua.\n\nCome crearla\n1. Attiva la modalità di modifica dal menu.\n2. Tocca una cella e scegli «Tavola collegata», poi «Configura».\n3. Riempi la nuova tavola come al solito. Con i pulsanti sulla tavola torni indietro.\n\nCome riconoscerla\nScegli qui l\'aspetto delle celle che aprono una tavola: cartella, fogli sovrapposti o angolo con freccia. Le celle con più simboli tengono la cornice normale.\n\nSe la spegni\nLe celle parlano soltanto e non si apre nulla. Le tavole collegate non vengono cancellate: tornano quando riaccendi l\'opzione.</string>
+    <string-array name="linked_styles">
+        <item>Cartella</item>
+        <item>Fogli sovrapposti</item>
+        <item>Angolo con freccia</item>
+    </string-array>
 </resources>

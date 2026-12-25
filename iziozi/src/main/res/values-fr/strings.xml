@@ -39,7 +39,7 @@
     <string name="tutorial_details2_1">Les boutons « plus » ajoutent un tableau à droite ou à gauche du tableau actuel. La corbeille supprime le tableau affiché.</string>
 
     <string name="tutorial_header_2">Choisir une nouvelle image</string>
-    <string name="tutorial_details1_2">Quand vous appuyez sur un pictogramme, plusieurs options s\'affichent.\n\nSi vous en faites un tableau en arborescence, il contiendra un autre tableau, qui s\'ouvrira quand vous appuierez sur ce pictogramme.\n\nVous pouvez aussi choisir une nouvelle image ou supprimer l\'image actuelle.</string>
+    <string name="tutorial_details1_2">Quand vous appuyez sur un pictogramme, plusieurs options s\'affichent.\n\nSi vous en faites un tableau lié, il contiendra un autre tableau, qui s\'ouvrira quand vous appuierez sur ce pictogramme.\n\nVous pouvez aussi choisir une nouvelle image ou supprimer l\'image actuelle.</string>
     <string name="tutorial_header_3">Renseigner le pictogramme</string>
     <string name="tutorial_details1_3">Après avoir appuyé sur « Choisir l\'image », appuyez sur le cadre vide pour indiquer où prendre l\'image.</string>
     <string name="tutorial_details2_3">Vous pouvez aussi saisir un titre et, si vous le souhaitez, le texte que la voix prononcera.\n\nÀ la place du texte, vous pouvez enregistrer un son avec le bouton d\'enregistrement (le rond rouge). Quand vous avez fini, appuyez sur l\'icône d\'enregistrement du fichier.</string>
@@ -157,7 +157,7 @@
     <string name="tap_to_stop_recording">Appuyez sur l\'écran pour terminer !</string>
     <string name="audio_file">Fichier audio : </string>
     <string name="no_audio_file">Aucun fichier audio.</string>
-    <string name="board_enabled">Tableau en arborescence</string>
+    <string name="board_enabled">Tableau lié</string>
     <string name="edit_picto">Configurer l\'image</string>
     <string name="edit_board">Configurer le tableau</string>
     <string name="file_already_exists">Un fichier porte déjà ce nom ! Choisissez-en un autre.</string>
@@ -177,10 +177,10 @@
     <string name="no_application">Aucune appli sélectionnée.</string>
     <string name="enable_swipe">Glisser pour changer de page</string>
     <string name="enable_giga_navigation">Grands boutons de navigation</string>
-    <string name="tree_board">Tableau en arborescence</string>
+    <string name="tree_board">Tableau lié</string>
     <string name="delete_image_alert">Voulez-vous vraiment supprimer cette image ? Cette action est définitive !</string>
     <string name="not_yet_implemented">Oups ! Cette fonction est en cours de développement. Elle arrive bientôt !</string>
-    <string name="tree_alert_text">Le tableau en arborescence est un tableau spécial placé à l\'intérieur d\'une image. Il s\'ouvre quand vous appuyez sur cette image.</string>
+    <string name="tree_alert_text">Quand vous appuyez sur cette case, un autre tableau s\'ouvre. Choisissez « Configurer » pour créer ou modifier ce tableau, « Désactiver » pour retirer le lien.</string>
     <string name="disable">Désactiver</string>
     <string name="set">Configurer</string>
     <string name="tts_unavailable">La synthèse vocale d\'Android n\'est pas disponible. Vérifiez les paramètres du système.</string>
@@ -240,4 +240,16 @@
     <string name="symbol_after">Déplacer après</string>
     <string name="symbol_remove">Retirer le symbole</string>
     <string name="symbol_limit">Une case peut contenir jusqu\'à %d symboles. Appuyez sur l\'un d\'eux pour le changer.</string>
+
+    <!-- Cells that open another board -->
+    <string name="linked_boards">Tableaux liés</string>
+    <string name="linked_enable">Une case peut ouvrir un autre tableau</string>
+    <string name="linked_style">Aspect de ces cases</string>
+    <string name="linked_help_button">Aide sur les tableaux liés</string>
+    <string name="linked_help">Une case peut ouvrir un autre tableau : par exemple, « Nourriture » ouvre un tableau avec du pain, une pomme et de l\'eau.\n\nComment le créer\n1. Activez le mode édition dans le menu.\n2. Appuyez sur une case et choisissez « Tableau lié », puis « Configurer ».\n3. Remplissez le nouveau tableau comme d\'habitude. Les boutons du tableau permettent de revenir en arrière.\n\nComment le reconnaître\nChoisissez ici l\'aspect des cases qui ouvrent un tableau : dossier, feuilles superposées ou coin avec flèche. Les cases avec plusieurs symboles gardent le cadre normal.\n\nSi vous le désactivez\nLes cases parlent seulement et rien ne s\'ouvre. Les tableaux liés ne sont pas supprimés : ils reviennent quand vous réactivez l\'option.</string>
+    <string-array name="linked_styles">
+        <item>Dossier</item>
+        <item>Feuilles superposées</item>
+        <item>Coin avec flèche</item>
+    </string-array>
 </resources>

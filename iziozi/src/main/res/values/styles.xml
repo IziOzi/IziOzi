@@ -101,6 +101,18 @@
         <item name="android:textSize">24sp</item>
     </style>
 
+    <style name="SettingsHelp" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:background">@drawable/settings_help</item>
+        <item name="android:textColor">@color/settings_section</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="SettingsAction" parent="Widget.AppCompat.Button.Borderless">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">48dp</item>

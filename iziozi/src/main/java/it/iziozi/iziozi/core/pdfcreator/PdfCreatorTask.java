@@ -20,6 +20,7 @@ import it.iziozi.iziozi.R;
 import it.iziozi.iziozi.core.IOApplication;
 import it.iziozi.iziozi.core.IOBoard;
 import it.iziozi.iziozi.core.IOLevel;
+import it.iziozi.iziozi.core.IOLinkedBoards;
 import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.helpers.IOHelper;
 
@@ -136,10 +137,10 @@ public class PdfCreatorTask extends AsyncTask<IOLevel, Void, Integer> {
             createPdfPage(board, page);
         }
 
-        // now dfs for every child tree board
+        // now dfs for every linked board
         for (int i=0; i < board.getButtons().size(); i++) {
             IOSpeakableImageButton btn = board.getButtons().get(i);
-            if (btn.getIsMatrioska() && btn.getLevel() != null) {
+            if (btn.getIsMatrioska() && btn.getLevel() != null && IOLinkedBoards.isEnabled(context)) {
                 // it's a nested board
                 IOLevel level = btn.getLevel();
 
