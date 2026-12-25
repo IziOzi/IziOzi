@@ -185,6 +185,10 @@
     <string name="set">Configurer</string>
     <string name="tts_unavailable">La synthèse vocale d\'Android n\'est pas disponible. Vérifiez les paramètres du système.</string>
     <string name="enable_label">Afficher les étiquettes</string>
+    <plurals name="scan_delay">
+        <item quantity="one">Balayage : %d seconde par case</item>
+        <item quantity="other">Balayage : %d secondes par case</item>
+    </plurals>
 
     <string name="pdf_created">PDF créé !</string>
     <string name="pdf_create_error">Une erreur s\'est produite lors de la création du PDF.</string>

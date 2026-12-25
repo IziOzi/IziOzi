@@ -82,6 +82,7 @@ import it.iziozi.iziozi.core.IOBoard;
 import it.iziozi.iziozi.core.IOConfiguration;
 import it.iziozi.iziozi.core.IOGlobalConfiguration;
 import it.iziozi.iziozi.core.IOLanguage;
+import it.iziozi.iziozi.core.IOScanDelay;
 import it.iziozi.iziozi.core.IOLevel;
 import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.core.dbclasses.IOPictogram;
@@ -127,10 +128,9 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
     /*
     * Scan Mode vars
     * */
-    private int mActualScanIndex = 0;
+    int mActualScanIndex = 0;
     private Handler scanModeHandler = null;
     private Runnable scanModeRunnable = null;
-    private long mScanModeDelay = 5000;
     private int mScanModeMaxIndex;
 
 
@@ -1132,6 +1132,30 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                 bigNavCheckbox.setChecked(IOConfiguration.isBigNavigation());
                 labelsCheckbox.setChecked(IOConfiguration.isShowLabels());
 
+                final SeekBar seekScanDelay = (SeekBar) layoutView.findViewById(R.id.seekScanDelay);
+                final TextView scanDelayLbl = (TextView) layoutView.findViewById(R.id.scanDelayLbl);
+
+                seekScanDelay.setMax(IOScanDelay.MAX_SECONDS - IOScanDelay.MIN_SECONDS);
+                seekScanDelay.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {
+                    }
+
+                    @Override
+                    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                        int seconds = progress + IOScanDelay.MIN_SECONDS;
+                        scanDelayLbl.setText(getResources().getQuantityString(R.plurals.scan_delay, seconds, seconds));
+                    }
+                });
+                int scanDelay = IOScanDelay.getSeconds(this);
+                scanDelayLbl.setText(getResources().getQuantityString(R.plurals.scan_delay, scanDelay, scanDelay));
+                seekScanDelay.setProgress(scanDelay - IOScanDelay.MIN_SECONDS);
+
                 builder.setTitle(getResources().getString(R.string.settings))
                         .setView(layoutView)
                         .setPositiveButton(getResources().getString(R.string.apply), new DialogInterface.OnClickListener() {
@@ -1150,6 +1174,7 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                                 IOConfiguration.setSwipeEnabled(swipeCheckbox.isChecked());
                                 IOConfiguration.setBigNavigation(bigNavCheckbox.isChecked());
                                 IOConfiguration.setShowLabels(labelsCheckbox.isChecked());
+                                IOScanDelay.setSeconds(IOBoardActivity.this, seekScanDelay.getProgress() + IOScanDelay.MIN_SECONDS);
 
                                 refreshView();
 
@@ -2183,12 +2208,12 @@ public class IOBoardActivity extends IOActivity implements IOBoardFragment.OnBoa
                 Log.d("Debug", "higlighting: " + (mActualScanIndex + 1));
                 highlightButtonAtIndex(mActualScanIndex + 1);
 
-                scanModeHandler.postDelayed(this, mScanModeDelay);
+                scanModeHandler.postDelayed(this, IOScanDelay.getMilliseconds(IOBoardActivity.this));
 
             }
         };
 
-        scanModeHandler.postDelayed(scanModeRunnable, mScanModeDelay);
+        scanModeHandler.postDelayed(scanModeRunnable, IOScanDelay.getMilliseconds(IOBoardActivity.this));
     }
 
     @Override

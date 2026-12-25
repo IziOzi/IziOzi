@@ -185,6 +185,10 @@
     <string name="set">Einrichten</string>
     <string name="tts_unavailable">Die Sprachausgabe von Android ist nicht verfügbar. Bitte prüfen Sie die Systemeinstellungen.</string>
     <string name="enable_label">Beschriftung anzeigen</string>
+    <plurals name="scan_delay">
+        <item quantity="one">Scannen: %d Sekunde pro Feld</item>
+        <item quantity="other">Scannen: %d Sekunden pro Feld</item>
+    </plurals>
 
     <string name="pdf_created">PDF erstellt!</string>
     <string name="pdf_create_error">Beim Erstellen der PDF-Datei ist ein Fehler aufgetreten.</string>

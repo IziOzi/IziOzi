@@ -219,6 +219,10 @@
     <string name="set">Set</string>
     <string name="tts_unavailable">Android text to speech(TTS) is unavailable. Please check your system settings.</string>
     <string name="enable_label">Show label</string>
+    <plurals name="scan_delay">
+        <item quantity="one">Scanning: %d second per cell</item>
+        <item quantity="other">Scanning: %d seconds per cell</item>
+    </plurals>
 
     <string name="pdf_created">Done creating PDF</string>
     <string name="pdf_create_error">There was an error while attempting to create the PDF.</string>

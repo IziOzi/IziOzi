@@ -222,6 +222,10 @@
     <string name="language">Lingua</string>
     <string name="finish">Fine</string>
     <string name="enable_label">Mostra etichette</string>
+    <plurals name="scan_delay">
+        <item quantity="one">Scansione: %d secondo per cella</item>
+        <item quantity="other">Scansione: %d secondi per cella</item>
+    </plurals>
 
     <!-- Strings related to the speech board activity -->
     <string name="create_board_speech">Tavola da input vocale</string>

@@ -23,6 +23,7 @@ package it.iziozi.iziozi.gui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -35,6 +36,7 @@ import android.net.Uri;
 import android.os.Looper;
 import android.speech.RecognizerIntent;
 import android.view.View;
+import android.widget.SeekBar;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.Before;
@@ -45,12 +47,18 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowDialog;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.util.concurrent.TimeUnit;
 
 import it.iziozi.iziozi.R;
+import it.iziozi.iziozi.core.IOBoard;
+import it.iziozi.iziozi.core.IOConfiguration;
 import it.iziozi.iziozi.core.IOLanguage;
+import it.iziozi.iziozi.core.IOScanDelay;
+import it.iziozi.iziozi.core.IOSpeakableImageButton;
 import it.iziozi.iziozi.helpers.IOHelper;
 
 @RunWith(RobolectricTestRunner.class)
@@ -134,6 +142,36 @@ public class IOBoardActivityTest {
 
         assertTrue(root.getWidth() > 0);
         assertEquals(root.getWidth(), board.getWidth());
+    }
+
+    @Test
+    @Config(sdk = {23, 36})
+    public void scanDelayChosenInTheSettingsIsUsed() {
+        IOBoard board = new IOBoard();
+        for (int i = 0; i < 3; i++) {
+            IOSpeakableImageButton button = new IOSpeakableImageButton(mApplication);
+            button.setmImageFile("image" + i + ".png");
+            board.getButtons().add(button);
+        }
+        IOConfiguration configuration = new IOConfiguration();
+        configuration.getLevel().addInnerBoard(board);
+        assertTrue(configuration.save());
+
+        IOBoardActivity activity = Robolectric.buildActivity(IOBoardActivity.class).setup().get();
+        assertEquals(5, IOScanDelay.getSeconds(activity));
+
+        shadowOf(activity).clickMenuItem(R.id.action_settings);
+        AlertDialog settings = (AlertDialog) ShadowDialog.getLatestDialog();
+        ((SeekBar) settings.findViewById(R.id.seekScanDelay)).setProgress(1);
+        settings.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, IOScanDelay.getSeconds(activity));
+
+        shadowOf(activity).clickMenuItem(R.id.scanMode);
+        shadowOf(Looper.getMainLooper()).idleFor(1900, TimeUnit.MILLISECONDS);
+        int before = activity.mActualScanIndex;
+        shadowOf(Looper.getMainLooper()).idleFor(200, TimeUnit.MILLISECONDS);
+        assertNotEquals(before, activity.mActualScanIndex);
     }
 
     @Test
